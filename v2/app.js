@@ -1176,8 +1176,8 @@ try {
     const LS_ANNUAL = ["edt2-sources", "edt2-sync", "edt2-etag", "edt2-feederrs", "edt2-diff", "edt2-slots", "edt2-virtf", "edt2-teachers", "edt2-rooms"]; // reconstruisables depuis les flux
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
-      if (typeof k === "string" && (LS_ANNUAL.includes(k) || k.indexOf("edt2-events") === 0)) localStorage.removeItem(k);
-    }
+      if (typeof k === "string" && (LS_ANNUAL.includes(k) || k.indexOf("edt2-events") === 0 || k.indexOf("edt2-etag|") === 0)) localStorage.removeItem(k);
+    } // SUITE 161 : les clés etag PAR PAGE (edt2-etag|/v3/…) purgées comme l'ancienne clé unique
     localStorage.setItem("edt2-schema", String(LS_SCHEMA));
   }
 } catch (e) {/* stockage indisponible : ignoré (la suite 83 signalera dans l'onglet Flux) */}
@@ -2318,13 +2318,19 @@ function tvDiff143(allEvents, nowT) {
         }); // SUITE 159 : le tampon montre le NOUVEL horaire et/ou la NOUVELLE salle (ambre)
       }
       for (const g of Object.keys(byK)) byK[g].forEach((r, i) => {
-        if (!used[g + "#" + i]) out.ghosts.push({
-          p,
-          gs: (g.split("|")[2] || "").split("+").filter(Boolean),
-          start: new Date(r.t),
-          end: new Date(r.u)
-        });
-      }); // SUPPRIMÉ → fantôme
+        if (!used[g + "#" + i]) {
+          const kp161 = g.split("|");
+          out.ghosts.push({
+            p,
+            gs: (kp161[2] || "").split("+").filter(Boolean),
+            start: new Date(r.t),
+            end: new Date(r.u),
+            t161: kp161[1] || "",
+            te161: kp161[3] || "",
+            l161: r.l || ""
+          });
+        }
+      }); // SUPPRIMÉ → fantôme — SUITE 161 : t161/te161/l161 (titre, enseignant, salle relus de la clé et de la base) pour rendre le contenu ESTOMPÉ dans la case fantôme
     }
   } catch (e3) {}
   return out;
@@ -2482,6 +2488,19 @@ function Kiosk132({
       return gs.some(g => cc.has(g) || groupClosure(g, p).has(c));
     });
   };
+  // SUITE 143 : diff vs baseline vendredi 12h — les FLAGS sont indexés par OBJET
+  // événement de allEvents (capturés au même rendu, identité garantie).
+  // SUITE 161 : REMONTÉ AVANT k132 — le masquage des feuilles (161) doit voir les
+  // fantômes du jour pour garder visibles les feuilles porteuses de suppression.
+  const tvdiff143 = useMemo(() => tvDiff143(allEvents, nowT), [allEvents, nowT]);
+  // SUITE 161 : une feuille est-elle couverte par les groupes d'un fantôme ? — via
+  // groupClosure (les noms ADE « A » ne collent pas aux feuilles « A1-6 » : le test
+  // nominal l.startsWith(g+"-") rate TOUT, d'où le repli « toutes les feuilles » de
+  // tvGhostLeaves143 ; ici on teste la vraie fermeture, SANS repli).
+  const ghLeaf161 = (gs, l, p) => {
+    const a = gs || [];
+    return !a.length || a.some(g => l === g || groupClosure(g, p).has(l));
+  };
   const k132 = useMemo(() => {
     // données de l'écran : jour, ½ journée, promos présentes, zones, bornes horaires (SUITE 132e : sur refT = heure naviguée)
     const halfPm = refT.getHours() * 60 + refT.getMinutes() >= TV_SPLIT;
@@ -2523,20 +2542,37 @@ function Kiosk132({
     if (!day) return {
       empty: true
     };
+    // SUITE 161 : FEUILLES AUTO-MASQUÉES si aucun créneau ni fantôme sur la JOURNÉE
+    // affichée — même règle que les promos absentes (154), appliquée aux colonnes :
+    // TA2/MA2 n'existaient pas dans ADE hier, leurs colonnes vides restaient affichées
+    // tous les jours. Le masquage manuel (154) reste prioritaire ; une feuille porteuse
+    // d'un fantôme « ✗ Supprimé » (143) reste visible pour que la suppression se voie ;
+    // un créneau PROMO ENTIÈRE (sans groupes) garde toutes les feuilles (il les touche).
+    // Jour férié/congés : k132 ne sélectionne qu'un jour AVEC créneaux, ce filtre ne
+    // s'exécute donc jamais sur une journée vide (pas de crash, l'écran vide existe).
+    // Couverture des fantômes : fermetures de groupes (ghLeaf161, SANS repli nominal).
+    const evsDay161 = {};
+    for (const p of PROMO_KEYS) evsDay161[p] = (allEvents[p] || []).filter(e => e.summary !== "Vide" && sameDay(e.start, day));
+    const leavesDay161 = {};
+    for (const p of PROMO_KEYS) {
+      const ls154 = tvLeaves154(p);
+      leavesDay161[p] = ls154.filter(g => evsDay161[p].some(e => evVis154(e, [g], p)) || tvdiff143.ghosts.some(gh => gh.p === p && sameDay(gh.start, day) && ghLeaf161(gh.gs, g, p)));
+    }
     // Promos présentes (les ABSENTES sont masquées) puis zones haut/bas : paires
     // inséparables BUT1+CiTiSE1 (haut) / BUT2+CiTiSE2 (bas), le reste vers la moitié
     // la moins chargée (équilibre des colonnes, tie → haut).
     // SUITE 154 : promo MASQUÉE (menu Options) ou sans AUCUN créneau sur une
     // feuille visible → absente de l'écran (les autres s'élargissent).
+    // SUITE 161 : « feuille visible » = feuille non vide du jour (leavesDay161).
     const present = PROMO_KEYS.filter(p => {
-      const ls154 = tvLeaves154(p);
-      return ls154.length && evs[p].some(e => evVis154(e, ls154, p));
+      const ls161 = leavesDay161[p];
+      return ls161.length && evs[p].some(e => evVis154(e, ls161, p));
     });
     const PAIRS = [["MP-1A", "CiTiSE1-IUTD"], ["MP-2A", "CiTiSE2-IUTD"]];
     const zones = [[], []];
     for (let z = 0; z < 2; z++) for (const p of PAIRS[z]) if (present.includes(p)) zones[z].push(p);
     const rest = present.filter(p => !PAIRS[0].includes(p) && !PAIRS[1].includes(p));
-    const wOf = p => tvLeaves154(p).length; // SUITE 154 : largeurs sur les feuilles VISIBLES
+    const wOf = p => leavesDay161[p].length; // SUITE 154/161 : largeurs sur les feuilles VISIBLES (non vides du jour)
     rest.slice().sort((a, b) => wOf(b) - wOf(a)).forEach(p => {
       const wa = zones[0].reduce((s, x) => s + wOf(x), 0),
         wb = zones[1].reduce((s, x) => s + wOf(x), 0);
@@ -2544,13 +2580,13 @@ function Kiosk132({
     });
     const zonesData = zones.map(z => {
       const promos = z.map(p => {
-        const leaves = tvLeaves154(p);
+        const leaves = leavesDay161[p];
         return {
           p,
           leaves,
           evs: evs[p].filter(e => evVis154(e, leaves, p))
         };
-      }); // SUITE 154 : feuilles visibles + créneaux sur ces feuilles uniquement
+      }); // SUITE 154/161 : feuilles visibles non vides du jour + créneaux sur ces feuilles uniquement
       let mn = 24,
         mx = 0;
       for (const q of promos) for (const e of q.evs) {
@@ -2581,10 +2617,7 @@ function Kiosk132({
       zones: zonesData,
       isToday: sameDay(day, new Date(refT))
     };
-  }, [allEvents, refT, tvGrp154]); // SUITE 154 : le masquage des groupes (menu Options) reconstruit l'écran
-  // SUITE 143 : diff vs baseline vendredi 12h — les FLAGS sont indexés par OBJET
-  // événement de allEvents (capturés au même rendu, identité garantie).
-  const tvdiff143 = useMemo(() => tvDiff143(allEvents, nowT), [allEvents, nowT]);
+  }, [allEvents, refT, tvGrp154, tvdiff143]); // SUITE 154 : le masquage des groupes (menu Options) reconstruit l'écran — SUITE 161 : dépend aussi des fantômes du jour
 
   // ---- géométrie de la scène (1920×1080, SUITE 134 : scale AUTO bidirectionnel) ----
   const scale = Math.min(vp.w / 1920, vp.h / 1080);
@@ -2868,7 +2901,7 @@ function Kiosk132({
               color: "#f59e0b",
               fontWeight: 900
             }
-          }, "✎ "), "\u23F0 " + fmtHM(e.start) + "–" + fmtHM(e.end)), loc148 && /*#__PURE__*/React.createElement("span", {
+          }, "✎ "), fmtHM(e.start) + "–" + fmtHM(e.end)), loc148 && /*#__PURE__*/React.createElement("span", {
             className: "flex-none font-black text-yellow-300",
             style: {
               fontSize: "clamp(11px,8cqh,15px)"
@@ -2921,7 +2954,7 @@ function Kiosk132({
               color: "#f59e0b",
               fontWeight: 900
             }
-          }, "✎ "), "\u23F0 " + fmtHM(e.start) + "–" + fmtHM(e.end)), !needCol148 && loc148 && /*#__PURE__*/React.createElement("div", {
+          }, "✎ "), fmtHM(e.start) + "–" + fmtHM(e.end)), !needCol148 && loc148 && /*#__PURE__*/React.createElement("div", {
             className: "font-black text-yellow-300 leading-tight truncate",
             style: {
               fontSize: "clamp(22px,13cqh,28px)"
@@ -2968,6 +3001,13 @@ function Kiosk132({
         })());
       }), tvdiff143.on && tvdiff143.ghosts.filter(gh => gh.p === q.p && sameDay(gh.start, k132.day) && (k132.pm ? gh.start.getHours() * 60 + gh.start.getMinutes() >= TV_SPLIT : gh.start.getHours() * 60 + gh.start.getMinutes() < TV_SPLIT)).map((gh, gi) => {
         const gLeaves143 = tvGhostLeaves143(gh.gs, q.leaves);
+        // SUITE 161 : fantôme NON RENDU si un créneau affiché occupe déjà la même
+        // plage sur une feuille couverte par ses groupes (cas « remplacement » :
+        // le nouveau porte NOUVEAU, l'ancien ne doit pas se superposer — recette
+        // 30/11). Feuilles couvertes via ghLeaf161 (fermetures, pas le repli
+        // « toutes les feuilles » de tvGhostLeaves143 : sinon un simple voisin
+        // de plage sur une AUTRE feuille tuerait le fantôme à tort).
+        if (q.evs.some(e => e.start < gh.end && e.end > gh.start && q.leaves.some(g => ghLeaf161(gh.gs, g, q.p) && evVis154(e, [g], q.p)))) return null;
         let gc0 = q.leaves.indexOf(gLeaves143[0]);
         if (gc0 < 0) gc0 = 0;
         let gc1 = q.leaves.indexOf(gLeaves143[gLeaves143.length - 1]);
@@ -2985,6 +3025,37 @@ function Kiosk132({
             pointerEvents: "none"
           }
         }, /*#__PURE__*/React.createElement("div", {
+          style: {
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 2,
+            opacity: 0.45,
+            color: "#94a3b8",
+            textAlign: "center",
+            padding: "2px 6px"
+          }
+        }, !!gh.t161 && /*#__PURE__*/React.createElement("div", {
+          className: "font-semibold leading-tight line-clamp-2",
+          style: {
+            fontSize: 15
+          }
+        }, gh.t161), /*#__PURE__*/React.createElement("div", {
+          style: {
+            fontSize: 13,
+            opacity: 0.8
+          }
+        }, fmtHM(gh.start) + "–" + fmtHM(gh.end)), !!gh.l161 && !!tvLoc148(gh.l161) && /*#__PURE__*/React.createElement("div", {
+          className: "font-black",
+          style: {
+            fontSize: 14,
+            color: "#eab308",
+            opacity: 0.55
+          }
+        }, tvLoc148(gh.l161))), /*#__PURE__*/React.createElement("div", {
           className: "absolute",
           style: {
             top: "50%",
@@ -5934,9 +6005,16 @@ function App() {
       }).then(r => {
         const et = r.headers && (r.headers.get("etag") || r.headers.get("last-modified")) || null;
         if (!et) return;
-        const prev = load("edt2-etag");
+        // SUITE 161 : clé ETAG PAR PAGE — localStorage est PARTAGÉ entre /v2/, /v3/,
+        // /v4/ et /tv/ (même origine gb42git.github.io) : la clé unique edt2-etag
+        // faisait apparaître un FAUX bandeau « MAJ disponible » dès qu'on ouvrait
+        // une autre variante que la précédente (l'ETag de l'autre page était lu
+        // comme un changement). La clé hérite du chemin, chaque variante ne se
+        // compare plus qu'à elle-même.
+        const etagKey161 = "edt2-etag|" + (location.pathname || "/");
+        const prev = load(etagKey161);
         if (prev !== null && prev !== et) setMajAvail(true);
-        store("edt2-etag", et);
+        store(etagKey161, et);
       }).catch(() => {});
     } catch (e) {}
   }, []);
