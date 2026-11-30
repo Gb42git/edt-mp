@@ -70,10 +70,19 @@ async function boot(){
   // bouton « Déverrouiller » revient (catch d'unlock).
   // Tailwind : non bloquant (hors ligne, le SW sert la copie opaque en cache) ;
   // React/ReactDOM/app.js sont requis — chargés DANS l'ordre avant d'afficher.
-  loadScript('https://cdn.tailwindcss.com').catch(()=>{});
+  const TW_CDN = 'https://cdn.tailwindcss.com';
+  loadScript(TW_CDN).catch(()=>{});
   await loadScript('vendor/react.min.js');
   await loadScript('vendor/reactdom.min.js');
-  await loadScript("app-20261130-0959.js");
+  await loadScript("app-20261130-1233.js");
+  // SUITE 162 : au PREMIER rechargement après une publication, le CDN Tailwind peut
+  // perdre la course au timeout SW (3 s, réseau mobile à froid) alors que le cache
+  // de l'ancienne estampille vient d'être purgé → page non stylée (icône de recherche
+  // SVG rendue ~300×150 sans les classes w-3 h-3, grilles effondrées) jusqu'à un
+  // rafraîchissement manuel. La requête de fond a entre-temps peuplé le cache opaque
+  // (PRELOAD suite 162 + mise à jour en arrière-plan du fetch handler) : on retente
+  // UNE fois, uniquement si le global tailwind est absent (jamais de double exécution).
+  if (typeof window !== 'undefined' && !window.tailwind) loadScript(TW_CDN).catch(()=>{});
   document.body.classList.remove('locked'); // SUITE 138b/141f : libérer la flexion APRÈS le chargement réussi
   document.getElementById('lock').style.display='none';
   document.getElementById('root').style.display='';
