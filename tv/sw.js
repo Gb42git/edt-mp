@@ -4,7 +4,7 @@
 //   réseau continue en arrière-plan pour mettre le cache à jour (MAJ préparée) ;
 // - hors ligne : rejet réseau immédiat → cache.
 // Les données sont publiées la nuit : la version en cache reste de toute façon exploitable.
-const CACHE = 'edt-mp-tv-20261130-0959';
+const CACHE = 'edt-mp-tv-20261130-1233';
 const NET_TIMEOUT = 3000;
 // SUITE 128 : page hors ligne lisible (mode avion avec cache vide — REMPLACE le texte brut
 // « Hors ligne » sur fond noir). Uniquement pour les navigations ; la gate et les assets
@@ -19,11 +19,16 @@ self.addEventListener('install', (e) => e.waitUntil((async () => {
   // contrairement à cache.addAll) et n'écrase jamais une entrée déjà fraîche.
   try {
     const c = await caches.open(CACHE);
-    const PRELOAD = ['./', './manifest.json', './app-20261130-0959.js', './vendor/react.min.js', './vendor/reactdom.min.js', '/edt-mp/v2/icon-192.png', '/edt-mp/v2/icon-512.png', '/edt-mp/v2/icon-m-192.png', '/edt-mp/v2/icon-m-512.png'];
+    const PRELOAD = ['./', './manifest.json', './app-20261130-1233.js', './vendor/react.min.js', './vendor/reactdom.min.js', 'https://cdn.tailwindcss.com', '/edt-mp/v2/icon-192.png', '/edt-mp/v2/icon-512.png', '/edt-mp/v2/icon-m-192.png', '/edt-mp/v2/icon-m-512.png'];
     await Promise.all(PRELOAD.map(async (u) => {
       if (await c.match(u)) return;
       try {
-        const r = await fetch(new Request(u, { credentials: 'same-origin' }));
+        // SUITE 162 : mode 'no-cors' — le PRELOAD peut désormais contenir des URL
+        // cross-origin (CDN Tailwind) : en mode cors, fetch est REJETÉ si le CDN ne
+        // renvoie pas d'en-tête ACAO, et la copie opaque n'était jamais mise en cache.
+        // En no-cors, une réponse cross-origin arrive opaque (res.ok=false, status 0)
+        // et est cachée comme en suite 88 ; les URL same-origin restent en 'basic'.
+        const r = await fetch(new Request(u, { credentials: 'same-origin', mode: 'no-cors' }));
         if (r && (r.ok || r.type === 'opaque')) await c.put(u, r.clone());
       } catch (err) { /* hors ligne à l install : la page OFFLINE_HTML prend le relais */ }
     }));
