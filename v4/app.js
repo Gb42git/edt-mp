@@ -5369,26 +5369,50 @@ function App() {
     setPlanT(nxt);
     if (nxt.length === 0 || !has && planT.length === 0) setPlanHide(false); // désélection totale ou nouvelle sélection depuis vide → surbrillance
   };
+
+  // SUITE 163 : la pastille devient PERMANENTE — elle n'apparaissait qu'après un ↻
+  // (syncState reste « idle » à l'ouverture) alors que la TV affiche en continu son
+  // badge tricolore (132g/134/148f). Même logique, recalculée ICI au rendu depuis
+  // lastSync/feedErrs/busySync (pas de nouvel état), seuil v2/v3/v4 : 30 MIN
+  // (décision 04/12 ; TV reste à 1 h). Rouge = erreur (nouveauté vs l'ancien
+  // syncChip qui ne connaissait pas le rouge), ambre = ancienne > 30 min, visible et
+  // assortie de « merci de rafraîchir ». Les libellés partielle/bloqué/invalide sont
+  // conservés en repli (sans lastSync ou information non couverte par la cascade).
   const syncChip = () => {
-    if (syncState === "loading") return {
+    if (busySync || syncState === "loading") return {
       cls: "bg-slate-500/10 text-slate-300 border-slate-400/30",
-      label: "Synchronisation…"
+      label: "Synchronisation…",
+      tip: "Téléchargement des flux ADE en cours"
     };
-    if (syncState === "ok" && lastSync) return {
+    if (feedErrs.length > 0) return {
+      cls: "bg-red-500/20 text-red-300 border-red-400/60 font-semibold",
+      label: lastSync ? "⚠ erreur de synchro, dernière à " + fmtHM(lastSync) : "⚠ erreur de synchro",
+      tip: "⚠ Erreur de synchro — dernières données affichées de " + (lastSync ? fmtHM(lastSync) : "—") + " ; un ↻ est conseillé, prévenir le SI si ça persiste"
+    };
+    if (lastSync && Date.now() - lastSync.getTime() > 30 * 60e3) return {
+      cls: "bg-amber-500/25 text-amber-300 border-amber-400/70 font-semibold",
+      label: "⚠ dernière synchro à " + fmtHM(lastSync) + " — merci de rafraîchir",
+      tip: "⚠ Données non rafraîchies depuis plus de 30 min (dernière synchro : " + fmtHM(lastSync) + ") — un ↻ est conseillé"
+    };
+    if (lastSync) return {
       cls: "bg-emerald-500/10 text-emerald-300 border-emerald-400/30",
-      label: "Synchronisé" + (sources.length ? " (" + sources.length + " flux)" : " (ADE en direct)") + " à " + fmtHM(lastSync)
+      label: "Synchronisé" + (sources.length ? " (" + sources.length + " flux)" : " (ADE en direct)") + " à " + fmtHM(lastSync),
+      tip: "Dernière synchronisation des flux ADE — vert si ok et moins de 30 min, ambre (ancienne) ou rouge (erreur)"
     };
-    if (syncState === "partial" && lastSync) return {
+    if (syncState === "partial") return {
       cls: "bg-amber-500/10 text-amber-300 border-amber-400/30",
-      label: "Synchro partielle à " + fmtHM(lastSync)
+      label: "Synchro partielle",
+      tip: "Une partie seulement des flux a répondu au dernier rafraîchissement"
     };
     if (syncState === "blocked") return {
       cls: "bg-amber-500/10 text-amber-300 border-amber-400/30",
-      label: "Accès direct bloqué"
+      label: "Accès direct bloqué",
+      tip: "Aucun flux n'a répondu au dernier rafraîchissement — vérifier la connexion puis ↻"
     };
     if (syncState === "error") return {
       cls: "bg-amber-500/10 text-amber-300 border-amber-400/30",
-      label: "Flux vide ou invalide"
+      label: "Flux vide ou invalide",
+      tip: "Le flux téléchargé est vide ou illisible — remplacer le lien dans l'onglet Flux si besoin"
     };
     return null;
   };
@@ -5972,7 +5996,10 @@ function App() {
   const diffNodeBadge144 = (p, g) => diffNodes144[p + "|" + (g || "")] || 0;
   // compteurs CM/TD/TP affichés dans la ligne d'un favori enseignant
   const favStatsEl = s => {
-    if (!s || s.kind !== "teacher" || !s.teacher) return null;
+    // SUITE 164 : les heures d'un enseignant favori ne concernent PAS les étudiants —
+    // la mention (xh / sem · xh/yh année) est éliminée du build v2 via PERSO_ENABLED=0
+    // (même drapeau que la Synthèse) ; v3/v4 (collègues) la conservent.
+    if (!PERSO_ENABLED || !s || s.kind !== "teacher" || !s.teacher) return null;
     // SUITE 116 (retour recette) : le compteur d'un favori enseignant suit la semaine
     // RÉELLEMENT AFFICHÉE de SON agenda s'il est ouvert (offset wk par agenda — un swipe
     // ou ‹ › en vue Semaine déplace CET agenda-ci), sinon repli suite 85 : la semaine du
@@ -6336,6 +6363,7 @@ function App() {
     title: "Ajuster la hauteur à l'écran (sinon défilement, 48 px par heure) — réglage d'affichage, pas une vue",
     className: "text-[11px] font-medium rounded-lg px-2 py-1 border transition " + (fitDay ? "bg-slate-100 text-slate-900 border-slate-100" : "bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500")
   }, "⤢"), chip && /*#__PURE__*/React.createElement("span", {
+    title: chip.tip || "",
     className: "text-[10px] rounded-full px-2 py-0.5 border " + chip.cls
   }, chip.label), sources.length > 0 && /*#__PURE__*/React.createElement("button", {
     onClick: () => syncSources(sources),
