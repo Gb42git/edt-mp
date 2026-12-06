@@ -1,0 +1,40 @@
+name: "Reecriture emails (one-shot 166t)"
+
+# ONE-SHOT : remplace l'email auteur/commiteur de TOUS les commits de TOUTES les
+# branches par l'adresse noreply GitHub, force-push, puis se supprime lui-meme.
+# Ne pas laisser ce fichier dans le depot apres usage (auto-suppression incluse).
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  reecriture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: "Recuperer toutes les branches"
+        run: git fetch origin '+refs/heads/*:refs/heads/*' --prune --force
+      - name: "Installer git-filter-repo"
+        run: pip install git-filter-repo
+      - name: "Reecrire tous les emails en noreply"
+        run: |
+          git config --global user.name "Guilhem Bordes"
+          git config --global user.email "354467507+Gb42git@users.noreply.github.com"
+          git filter-repo --force --email-callback 'return b"354467507+Gb42git@users.noreply.github.com"'
+      - name: "Force-push toutes les branches"
+        run: |
+          git remote add origin2 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/Gb42git/edt-mp.git
+          git push --force origin2 --all
+          git push --force origin2 --tags || true
+      - name: "Supprimer ce workflow (auto-nettoyage)"
+        run: |
+          git checkout main
+          rm .github/workflows/rewrite-email.yml
+          git add -A
+          git commit -m "chore : retrait du workflow jetable de reecriture (emails nettoyes)"
+          git push origin2 HEAD:main
