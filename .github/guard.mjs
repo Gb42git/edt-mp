@@ -4,6 +4,8 @@
 //   - un blob chiffré historique (const DATA="…") ;
 //   - un champ "teacher":"<valeur>" (données nominatives) ;
 //   - une adresse e-mail ;
+//   - un littéral base64 géant (>= 50 000 caractères : blob chiffré/données embarquées) ;
+//   - un flux ICS embarqué (BEGIN:VCALENDAR) ;
 //   - ou un fichier de plus de 1 Mo (aucun fichier du site ne doit dépasser ce seuil).
 // Vérifie aussi que chaque variante (v2/v3/v4/tv) référence bien un bundle existant.
 // Usage : node .github/guard.mjs [racine du site, défaut "."]
@@ -43,6 +45,12 @@ for (const f of files) {
   if (teacher) errors.push(`CHAMP "teacher" AVEC VALEUR (${teacher[0].slice(0, 40)}…) : ${f}`);
   const email = txt.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
   if (email) errors.push(`E-MAIL (${email[0]}) : ${f}`);
+  const b64 = txt.match(/[A-Za-z0-9+/]{50000,}={0,2}/);
+  if (b64) errors.push(`LITTÉRAL BASE64 GÉANT (${b64[0].length} caractères) : ${f}`);
+  // Le code du parseur ICS cite légitimement BEGIN:VCALENDAR/VEVENT (1 à 6 fois) :
+  // un FLUX réel embarqué contient des dizaines d'événements. Seuil : 10 VEVENT.
+  const vevents = (txt.match(/BEGIN:VEVENT/g) ?? []).length;
+  if (vevents >= 10) errors.push(`FLUX ICS EMBARQUÉ (${vevents} VEVENT) : ${f}`);
 }
 
 // 2. Chaque index.html référence un bundle existant (index + pré-cache SW)
