@@ -1,0 +1,23 @@
+name: "nettoyage one-shots bascule/diag"
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/nettoyage-166z.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: "Retirer les fichiers temporaires de la boucle bascule"
+        run: |
+          git rm -r --quiet .github/tmp-tw .github/workflows/bascule-tailwind.yml .github/workflows/diag-runs-166z.yml .github/workflows/nettoyage-166z.yml
+          git config user.name "Guilhem Bordes"
+          git config user.email "354467507+Gb42git@users.noreply.github.com"
+          git commit -m "chore : nettoyage des workflows jetables (bascule tailwind deplacee dans le repo test)"
+          git push
