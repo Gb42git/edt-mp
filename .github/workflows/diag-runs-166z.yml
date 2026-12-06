@@ -2,6 +2,9 @@ name: "diag 166z : etat des runs (autonome)"
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/diag-runs-166z.yml'
 
 permissions:
   actions: read
