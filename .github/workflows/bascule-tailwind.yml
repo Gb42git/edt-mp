@@ -1,11 +1,7 @@
 name: "Bascule Tailwind statique (one-shot 166y)"
 
-# ONE-SHOT : remplace le CDN Tailwind (cdn.tailwindcss.com, ~300 Ko de JS à
-# l'exécution, avertissement « ne pas utiliser en production », course au timeout
-# SW) par un CSS statique tw.css généré au build, après VALIDATION VISUELLE A/B :
-# les 4 variantes sont capturées avec le CDN (A) et le CSS statique (B), déverrouillées
-# avec les vrais mots de passe, comparées pixel à pixel ; la bascule n'est poussée
-# QUE si les rendus sont équivalents. Sinon : captures archivées, rien ne bouge.
+# ONE-SHOT : remplace le CDN Tailwind par un CSS statique tw.css, après
+# VALIDATION VISUELLE A/B (captures pixel à pixel + styles calculés).
 
 on:
   workflow_dispatch: {}
@@ -23,13 +19,18 @@ jobs:
           node-version: 22
       - name: "Installer les outils (tailwind v3 = même moteur que le CDN)"
         run: npm i --no-save tailwindcss@3.4.17 pixelmatch pngjs playwright@1.49.1 && npx playwright install --with-deps chromium
-      - name: "Générer tw.css (classes réelles des gates/bundles + liste de sécurité)"
+      - name: "Générer tw.css (classes réelles + échantillon des classes dynamiques)"
         run: |
           mkdir -p .tw-build
           printf '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n' > .tw-build/input.css
-          printf 'module.exports = { content: ["v2/**/*.{js,html}","v3/**/*.{js,html}","v4/**/*.{js,html}","tv/**/*.{js,html}"], safelist: ["grid-cols-[32px_repeat(1,1fr)]","grid-cols-[32px_repeat(5,1fr)]","grid-cols-[32px_repeat(6,1fr)]"] };\n' > .tw-build/tw.config.js
+          printf 'grid-cols-[32px_repeat(1,1fr)] grid-cols-[32px_repeat(5,1fr)] grid-cols-[32px_repeat(6,1fr)]\n' > .tw-build/safelist.txt
+          printf 'module.exports = { content: ["v2/**/*.{js,html}","v3/**/*.{js,html}","v4/**/*.{js,html}","tv/**/*.{js,html}",".tw-build/safelist.txt"], safelist: ["grid-cols-[32px_repeat(1,1fr)]","grid-cols-[32px_repeat(5,1fr)]","grid-cols-[32px_repeat(6,1fr)]"] };\n' > .tw-build/tw.config.js
           npx tailwindcss -i .tw-build/input.css -o tw.css -c .tw-build/tw.config.js --minify
           wc -c tw.css
+          echo "=== contrôle : les 3 grilles dynamiques doivent être DANS tw.css ==="
+          for n in 1 5 6; do if grep -q "32px repeat($n,1fr)" tw.css; then echo "grid-cols $n : PRÉSENT"; else echo "grid-cols $n : MANQUANT !"; fi; done
+          echo "=== contrôle : classes de base ==="
+          for c in "display:grid" "position:absolute"; do if grep -q "$c" tw.css; then echo "$c : PRÉSENT"; else echo "$c : MANQUANT !"; fi; done
       - name: "Patcher une copie et servir A (CDN) et B (statique) en local"
         run: |
           rm -rf /tmp/mod && cp -a . /tmp/mod && rm -rf /tmp/mod/.git /tmp/mod/node_modules /tmp/mod/.tw-build
