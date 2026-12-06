@@ -2,7 +2,6 @@ name: "Reecriture emails (one-shot 166t)"
 
 # ONE-SHOT : remplace l'email auteur/commiteur de TOUS les commits de TOUTES les
 # branches par l'adresse noreply GitHub, force-push, puis se supprime lui-meme.
-# Ne pas laisser ce fichier dans le depot apres usage (auto-suppression incluse).
 
 on:
   workflow_dispatch: {}
@@ -18,9 +17,14 @@ jobs:
         with:
           fetch-depth: 0
       - name: "Recuperer toutes les branches"
-        run: git fetch origin '+refs/heads/*:refs/heads/*' --prune --force
-      - name: "Installer git-filter-repo"
-        run: pip install git-filter-repo
+        run: git fetch origin '+refs/heads/*:refs/heads/*' --prune --force --update-head-ok
+      - name: "Verifier les branches presentes"
+        run: git branch -a
+      - name: "Installer git-filter-repo (script autonome, sans pip)"
+        run: |
+          curl -sL https://raw.githubusercontent.com/newren/git-filter-repo/main/git-filter-repo -o /usr/local/bin/git-filter-repo
+          chmod +x /usr/local/bin/git-filter-repo
+          git filter-repo --version
       - name: "Reecrire tous les emails en noreply"
         run: |
           git config --global user.name "Guilhem Bordes"
