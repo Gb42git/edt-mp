@@ -1,0 +1,57 @@
+name: "diag 166z : etat des runs (autonome)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  issues: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lister les derniers runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## Diagnostic 166z — etat des runs ($(date -u +%FT%TZ))"
+            echo
+            gh api "repos/$REPO/actions/runs?per_page=12" \
+              --jq '.workflow_runs[] | "- \(.name) — status: \(.status) — conclusion: \(.conclusion // "en cours") — \(.created_at) — commit: \(.head_sha[0:8])"'
+            echo
+            echo "### Jobs du run bascule/autonome le plus recent"
+            RID=$(gh api "repos/$REPO/actions/runs?per_page=20" --jq '[.workflow_runs[] | select(.name | test("bascule|autonome|166y"))][0].id' 2>/dev/null || true)
+            if [ -n "${RID:-}" ] && [ "$RID" != "null" ]; then
+              gh api "repos/$REPO/actions/runs/$RID/jobs" --jq '.jobs[] | "- \(.name) : \(.conclusion // .status) — \((.steps // []) | map("\(.name)=\(.conclusion // .status)") | join(", "))"'
+            else
+              echo "aucun run bascule/autonome trouve dans les 20 derniers"
+            fi
+          } > /tmp/diag.md
+          cat /tmp/diag.md
+
+      - name: Poster sur l'issue 3
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          jq -Rs '{body: .}' < /tmp/diag.md > /tmp/payload.json
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            --data-binary @/tmp/payload.json \
+            "https://api.github.com/repos/$REPO/issues/3/comments" \
+            -o /dev/null -w "comment HTTP %{http_code}\n"
+
+      - name: Autodestruction du workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          SHA=$(gh api "repos/$REPO/contents/.github/workflows/diag-runs-166z.yml" --jq .sha)
+          gh api -X DELETE "repos/$REPO/contents/.github/workflows/diag-runs-166z.yml" \
+            -f message="chore : retrait du workflow jetable diag 166z" \
+            -f sha="$SHA"
