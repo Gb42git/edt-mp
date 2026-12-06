@@ -19,7 +19,7 @@ self.addEventListener('install', (e) => e.waitUntil((async () => {
   // contrairement à cache.addAll) et n'écrase jamais une entrée déjà fraîche.
   try {
     const c = await caches.open(CACHE);
-    const PRELOAD = ['./', './manifest.json', './app-20261206-0931.js', './vendor/react.min.js', './vendor/reactdom.min.js', 'https://cdn.tailwindcss.com', './icon-192.png', './icon-512.png', './icon-m-192.png', './icon-m-512.png'];
+    const PRELOAD = ['./', './manifest.json', './app-20261206-0931.js', './vendor/react.min.js', './vendor/reactdom.min.js', '/edt-mp/tw.css', './icon-192.png', './icon-512.png', './icon-m-192.png', './icon-m-512.png'];
     await Promise.all(PRELOAD.map(async (u) => {
       if (await c.match(u)) return;
       try {
