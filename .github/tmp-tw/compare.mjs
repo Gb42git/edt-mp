@@ -1,5 +1,5 @@
-// compare.mjs v3 — comparaison A/B (CDN vs statique) : captures + styles calculés (vue appli).
-// Usage : node compare.mjs <urlA> <urlB> <dossierSortie>
+// compare.mjs v4 — comparaison A/B (CDN vs statique) : captures + styles calculés (vue appli).
+// Usage : node compare.mjs <urlA> <urlB> <dossierSortie>   (urlB = racine SERVIE, ex. http://127.0.0.1:8181/edt-mp)
 // - capture gate + app des deux côtés (mêmes mots de passe, mêmes flux) ;
 // - dump des styles calculés des éléments de #root (des deux côtés) ;
 // - côté B : contrôle direct de tw.css (grilles dynamiques présentes ?) ;
@@ -41,8 +41,10 @@ async function session(base, v, tag) {
   let cssCheck = null;
   if (tag === 'B') {
     cssCheck = await page.evaluate(async () => {
-      const css = await fetch('/tw.css').then(r => r.text());
+      const r = await fetch('/edt-mp/tw.css');
+      const css = r.ok ? await r.text() : '';
       return {
+        http: r.status,
         taille: css.length,
         has_grid_5: css.includes('32px repeat(5,1fr)'),
         has_absolute: css.includes('position:absolute'),

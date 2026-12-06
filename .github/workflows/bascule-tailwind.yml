@@ -2,6 +2,7 @@ name: "Bascule Tailwind statique (one-shot 166y)"
 
 # ONE-SHOT : remplace le CDN Tailwind par un CSS statique tw.css, après
 # VALIDATION VISUELLE A/B (captures pixel à pixel + styles calculés).
+# La copie patchée est servie sous /edt-mp/ comme en production Pages.
 
 on:
   workflow_dispatch: {}
@@ -29,24 +30,23 @@ jobs:
           wc -c tw.css
           echo "=== contrôle : les 3 grilles dynamiques doivent être DANS tw.css ==="
           for n in 1 5 6; do if grep -q "32px repeat($n,1fr)" tw.css; then echo "grid-cols $n : PRÉSENT"; else echo "grid-cols $n : MANQUANT !"; fi; done
-          echo "=== contrôle : classes de base ==="
-          for c in "display:grid" "position:absolute"; do if grep -q "$c" tw.css; then echo "$c : PRÉSENT"; else echo "$c : MANQUANT !"; fi; done
-      - name: "Patcher une copie et servir A (CDN) et B (statique) en local"
+      - name: "Patcher une copie (servie comme Pages : sous /edt-mp/) et servir A et B"
         run: |
-          rm -rf /tmp/mod && cp -a . /tmp/mod && rm -rf /tmp/mod/.git /tmp/mod/node_modules /tmp/mod/.tw-build
-          node .github/tmp-tw/patch-gates.mjs /tmp/mod
-          cp tw.css /tmp/mod/tw.css
-          ( cd /tmp/mod && python3 -m http.server 8181 >/dev/null 2>&1 & )
+          rm -rf /tmp/mod /tmp/rootB && mkdir -p /tmp/rootB/edt-mp
+          cp -a . /tmp/rootB/edt-mp && rm -rf /tmp/rootB/edt-mp/.git /tmp/rootB/edt-mp/node_modules /tmp/rootB/edt-mp/.tw-build
+          node .github/tmp-tw/patch-gates.mjs /tmp/rootB/edt-mp
+          cp tw.css /tmp/rootB/edt-mp/tw.css
+          ( cd /tmp/rootB && python3 -m http.server 8181 >/dev/null 2>&1 & )
           ( python3 -m http.server 8180 >/dev/null 2>&1 & )
           sleep 2
-          curl -s -o /dev/null -w "A:%{http_code} " http://127.0.0.1:8180/v2/ ; curl -s -o /dev/null -w "B:%{http_code}\n" http://127.0.0.1:8181/v2/
+          curl -s -o /dev/null -w "A:%{http_code} " http://127.0.0.1:8180/v2/ ; curl -s -o /dev/null -w "B:%{http_code} " http://127.0.0.1:8181/edt-mp/v2/ ; curl -s -o /dev/null -w "tw.css:%{http_code}\n" http://127.0.0.1:8181/edt-mp/tw.css
       - name: "Comparaison visuelle A/B (CDN vs statique)"
         env:
           EDT_PW_V2: ${{ secrets.EDT_PW_V2 }}
           EDT_PW_V3: ${{ secrets.EDT_PW_V3 }}
           EDT_PW_V4: ${{ secrets.EDT_PW_V4 }}
           EDT_PW_TV: ${{ secrets.EDT_PW_TV }}
-        run: node .github/tmp-tw/compare.mjs http://127.0.0.1:8180 http://127.0.0.1:8181 .tw-build/shots
+        run: node .github/tmp-tw/compare.mjs http://127.0.0.1:8180 http://127.0.0.1:8181/edt-mp .tw-build/shots
       - name: "Appliquer la bascule au dépôt + garde locale"
         run: |
           node .github/tmp-tw/patch-gates.mjs .
