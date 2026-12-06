@@ -1,0 +1,8 @@
+# Dependabot — mises à jour des actions GitHub utilisées par la CI.
+# (Le site n'a pas de dépendances npm ; seul l'écosystème github-actions est suivi.)
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

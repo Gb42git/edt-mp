@@ -1,0 +1,50 @@
+name: Garde publique
+
+# CI de garde du site public (phase 1 sécurité) :
+#  - guard.mjs échoue si un fichier contient un blob chiffré (const DATA="), un champ
+#    "teacher" nominatif, un e-mail, ou dépasse 1 Mo ; et vérifie que chaque variante
+#    référence un bundle existant (index.html + sw.js + app.js) ;
+#  - smoke.mjs (Playwright) : page chargée, déverrouillage, 0 erreur console applicative.
+# Mots de passe : secrets du dépôt EDT_PW_V2 / EDT_PW_V3 / EDT_PW_V4 / EDT_PW_TV
+# (Settings ▸ Secrets and variables ▸ Actions). Ils ne figurent jamais dans le code.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  garde:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: "Garde structurelle (données interdites, taille, bundles)"
+        run: node .github/guard.mjs
+
+  smoke:
+    needs: garde
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: "Playwright"
+        run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: "Servir le site en local"
+        run: python3 -m http.server 8179 &
+      - name: "Smoke test 4 variantes"
+        env:
+          EDT_PW_V2: ${{ secrets.EDT_PW_V2 }}
+          EDT_PW_V3: ${{ secrets.EDT_PW_V3 }}
+          EDT_PW_V4: ${{ secrets.EDT_PW_V4 }}
+          EDT_PW_TV: ${{ secrets.EDT_PW_TV }}
+        run: node .github/smoke.mjs
