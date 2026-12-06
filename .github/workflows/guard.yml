@@ -1,10 +1,10 @@
 name: Garde publique
 
 # CI de garde du site public (phase 1 sécurité) :
-#   - guard.mjs échoue si un fichier contient un blob chiffré (const DATA="), un champ
-#     "teacher" nominatif, un e-mail, ou dépasse 1 Mo ; et vérifie que chaque variante
-#     référence un bundle existant (index.html + sw.js + app.js) ;
-#   - smoke.mjs (Playwright) : page chargée, déverrouillage, 0 erreur console applicative.
+#  - guard.mjs échoue si un fichier contient un blob chiffré (const DATA="), un champ
+#    "teacher" nominatif, un e-mail, ou dépasse 1 Mo ; et vérifie que chaque variante
+#    référence un bundle existant (index.html + sw.js + app.js) ;
+#  - smoke.mjs (Playwright) : page chargée, déverrouillage, 0 erreur console applicative.
 # Mots de passe : secrets du dépôt EDT_PW_V2 / EDT_PW_V3 / EDT_PW_V4 / EDT_PW_TV
 # (Settings ▸ Secrets and variables ▸ Actions). Ils ne figurent jamais dans le code.
 
@@ -19,19 +19,7 @@ permissions:
   contents: read
 
 jobs:
-  diagnostic:
-    runs-on: ubuntu-latest
-    steps:
-      - name: "Diagnostic secrets (vrai/faux, sans jamais exposer les valeurs)"
-        run: |
-          echo "DEPOT EXECUTE : $GITHUB_REPOSITORY"
-          echo "EDT_PW_V2 resolu : ${{ secrets.EDT_PW_V2 != '' }}"
-          echo "EDT_PW_V3 resolu : ${{ secrets.EDT_PW_V3 != '' }}"
-          echo "EDT_PW_V4 resolu : ${{ secrets.EDT_PW_V4 != '' }}"
-          echo "EDT_PW_TV resolu : ${{ secrets.EDT_PW_TV != '' }}"
-
   garde:
-    needs: diagnostic
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
