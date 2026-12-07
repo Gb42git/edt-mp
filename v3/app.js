@@ -1747,7 +1747,16 @@ const OSE_NUM108 = s => {
 };
 function parseOSEnseignements108(text) {
   // SUITE 108 : page OSE « enseignements » — lignes de service CM/TD/TP
+  // SUITE 167n (diag 167l) : BORNAGE du tableau — un collé de la FICHE ENTIÈRE (tableau
+  // enseignement + tableau référentiel + éqTD mélangés) faisait avaler des lignes
+  // étrangères au parseur ; les lignes de service ne sont plus épluchées que DANS le
+  // tableau enseignement : de l'en-tête « Composante d'enseignement… » à « Totaux par
+  // type d'intervention ». Sans en-tête (sélection partielle) : repli historique, tout
+  // le texte. Les TOTAUX OFFICIELS (auto-contrôle) restent cherchés GLOBALEMENT.
   const lines = String(text || "").split("\n");
+  const aEns167n = lines.findIndex(l => /^Composante d'enseignement\s*\t/i.test(l.replace(/\r$/, "")));
+  const bEns167n = lines.findIndex(l => /Totaux par type d'intervention/i.test(l));
+  const sectEns167n = aEns167n >= 0 ? lines.slice(aEns167n + 1, bEns167n > aEns167n ? bEns167n : undefined) : bEns167n >= 0 ? lines.slice(0, bEns167n) : lines;
   const rows = [];
   const official = {};
   let curForm = "";
@@ -1761,8 +1770,10 @@ function parseOSEnseignements108(text) {
         official.td = c[1];
         official.tp = c[2];
       } else official.service = c[0];
-      continue;
     }
+  }
+  for (const raw of sectEns167n) {
+    const line = raw.replace(/\r$/, "");
     const cells = line.split("\t").map(c => c.replace(/\u00a0/g, " ").trim());
     if (cells.length < 6) continue;
     const nums = [];
@@ -1811,11 +1822,22 @@ function parseOSEnseignements108(text) {
 }
 function parseOSEReferentiel108(text) {
   // SUITE 108 : page OSE « référentiel prévisionnel » — 1 nombre en fin de ligne, plafonds par fonction
+  // SUITE 167n (diag 167l) : BORNAGE du tableau — un collé de la FICHE ENTIÈRE faisait
+  // avaler au parseur les lignes d'enseignement, les totaux et le tableau éqTD (48
+  // lignes, recalcul 2046,66 h vs 228 officiels → auto-contrôle ÉCHEC → bouton jamais
+  // proposé) ; les lignes ne sont plus épluchées que DANS le tableau référentiel : de
+  // l'en-tête « Structure\tFonction » au « Total des heures de référentiel ». Plafonds
+  // et total officiel restent cherchés GLOBALEMENT (ils précèdent le tableau). Sans
+  // en-tête : repli historique (tout le texte jusqu'au total).
   const lines = String(text || "").split("\n");
+  const aRef167n = lines.findIndex(l => /^Structure\s*\t\s*Fonction/i.test(l.replace(/\r$/, "")));
+  const bRef167n = lines.findIndex(l => /Total des heures de r[ée]f[ée]rentiel\s*:/i.test(l));
+  const sectRef167n = aRef167n >= 0 ? lines.slice(aRef167n + 1, bRef167n > aRef167n ? bRef167n : undefined) : bRef167n >= 0 ? lines.slice(0, bRef167n) : lines;
   const rows = [];
   const plafonds = [];
   const official = {};
   for (let li = 0; li < lines.length; li++) {
+    // plafonds + total officiel : recherche GLOBALE (hors tableau)
     const line = lines[li].replace(/\r$/, "");
     const mTot = line.match(/Total des heures de r[ée]f[ée]rentiel\s*:\s*([\d,\s]+)/i);
     if (mTot) {
@@ -1832,6 +1854,9 @@ function parseOSEReferentiel108(text) {
       });
       continue;
     } // « 46 h pour 24 h max » = plafond TOTAL de la fonction 46 h, plafond par intervenant 24 h
+  }
+  for (const raw of sectRef167n) {
+    const line = raw.replace(/\r$/, "");
     const cells = line.split("\t").map(c => c.replace(/\u00a0/g, " ").trim());
     if (cells.length < 5) continue;
     let i = cells.length - 1;
@@ -4878,6 +4903,22 @@ function App() {
     setJourAll(isoD(x));
   };
   const goAuj = () => setJourAll(isoD(new Date()));
+  // SUITE 167n (diag 167m, règle validée en discussion) : week-end — « aujourd'hui » de la vue Semaine
+  // montre la semaine SUIVANTE dès le samedi SANS cours ce jour-là (un samedi avec
+  // créneaux, ex. JPO, garde la semaine courante) et le dimanche ; mêmes critères que
+  // la vue Journée (satHasEv). weekStart est l'ancre des wk de TOUS les agendas : le
+  // décalage est posé UNE FOIS, quand les événements sont chargés (jamais pendant une
+  // navigation) — l'ouverture du week-end affiche alors les créneaux À VENIR et le
+  // bouton « Aujourd'hui » (wk: 0) y revient.
+  const [wkendShift167n, setWkendShift167n] = useState(false);
+  useEffect(() => {
+    if (wkendShift167n) return;
+    if (!Object.values(allEvents).some(evs => evs && evs.length)) return;
+    setWkendShift167n(true);
+    const t167n = new Date();
+    const wd167n = t167n.getDay();
+    if (wd167n === 0 || wd167n === 6 && !satHasEv(t167n)) setWeekStart(startOfWeek(addDays(t167n, 7)));
+  }, [allEvents, wkendShift167n]);
   const rangeFor = slot => viewMode === "semaine" ? {
     a: slotWeekStart(slot),
     b: addDays(slotWeekStart(slot), 7)
