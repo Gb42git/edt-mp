@@ -69,12 +69,12 @@ async function boot(){
   // où le portail s'affichait DÉVERROUILLÉ (carte en haut à gauche, preflight Tailwind
   // par-dessus) ; et si un script échouait, l'état cassé PERSISTAIT. Ici : on ne
   // déverrouille qu'une fois tout prêt ; en cas d'échec le portail reste intact et le
-  // bouton « Déverrouiller » revient (catch d'unlock).
+  // bouton « Déverrouiller » revient (catch d'un unlock).
   // Tailwind : non bloquant (hors ligne, le SW sert la copie opaque en cache) ;
   // React/ReactDOM/app.js sont requis — chargés DANS l'ordre avant d'afficher.
   await loadScript('vendor/react.min.js');
   await loadScript('vendor/reactdom.min.js');
-  await loadScript("app-20261206-0931.js");
+  await loadScript("app-20261207-1155.js");
   document.body.classList.remove('locked'); // SUITE 138b/141f : libérer la flexion APRÈS le chargement réussi
   document.getElementById('lock').style.display='none';
   document.getElementById('root').style.display='';
