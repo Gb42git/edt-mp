@@ -276,15 +276,23 @@ function load(key){key=lsKey166(key);try{return JSON.parse(localStorage.getItem(
 // (~octobre) tant que le cache n'est pas purgé. Stockage EN BRUT (pas de JSON.stringify :
 // on veut l'octet pour octet) — échec de quota SILENCIEUX : le brut n'est jamais vital,
 // les événements parsés passent par store() qui, lui, signale (suite 83).
-const icsKeyOf167u=flux=>"edt2-ics-"+String(flux||"?").trim();const saveIcsRaw167u=(flux,text)=>{try{if(typeof text==="string"&&text)localStorage.setItem(lsKey166(icsKeyOf167u(flux)),text);}catch(e){}};const loadIcsRaw167u=flux=>{try{return localStorage.getItem(lsKey166(icsKeyOf167u(flux)));}catch(e){return null;}};// SUITE 107 : SCHÉMA du stockage local (cloisonnement par année). Les clés ANNUELLES sont des
+const icsKeyOf167u=flux=>"edt2-ics-"+String(flux||"?").trim();// SUITE 167y : GARDE QUOTA — le quota localStorage (5 Mo PARTAGÉS par les 4 variantes,
+// chacune stockant ses copies préfixées depuis 166) est le goulot réel : le flux le plus
+// gros voyait son brut ET ses événements échouer en silence, puis la grille restait vide
+// au rechargement (plus de base embarquée depuis 109). À l'échec d'écriture on évince le
+// plus gros brut REMPLAÇABLE (toute clé edt2-ics-* hors ens/src — l'Irremplaçable —,
+// TOUTES variantes : recapturé au prochain ↻ de sa variante) et on réessaie UNE fois.
+// Toujours silencieux : le brut n'est jamais vital (les événements passent par store()
+// qui, lui, signale via LS_ERR, suite 83).
+const saveIcsRaw167u=(flux,text)=>{if(typeof text!=="string"||!text)return;const key167y=lsKey166(icsKeyOf167u(flux));try{localStorage.setItem(key167y,text);return;}catch(e){}try{let victim167y=null,vz167y=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(typeof k!=="string"||k===key167y||k.indexOf("edt2-ics-")===-1||/edt2-ics-(ens|src)-/.test(k))continue;const z167y=(localStorage.getItem(k)||"").length;if(z167y>vz167y){victim167y=k;vz167y=z167y;}}if(victim167y){localStorage.removeItem(victim167y);localStorage.setItem(key167y,text);}}catch(e){}};const loadIcsRaw167u=flux=>{try{return localStorage.getItem(lsKey166(icsKeyOf167u(flux)));}catch(e){return null;}};// SUITE 107 : SCHÉMA du stockage local (cloisonnement par année). Les clés ANNUELLES sont des
 // données reconstruites depuis les flux (créneaux en cache, listes d'étiquettes, états de
 // synchronisation) : quand le schéma change, elles sont JETÉES et se reconstruisent seules au
 // prochain rafraîchissement. Les préférences et saisies UTILISATEUR (favoris edt2-favs,
 // filtres edt2-mp-only/edt2-fit, réglages edt2-perso-*, edt2-serhist-*, edt2-feed-urls) ne
 // sont JAMAIS jetées. Le marqueur edt2-schema identifie la génération des clés en place.
-const LS_SCHEMA=3;// SUITE 108 : bump 2→3 (déverrouillage multi-collègues ; seules les clés ANNUELLES reconstruisables sont purgées, les préférences/saisies ne le sont JAMAIS)
+const LS_SCHEMA=4;// SUITE 167y : bump 3→4 — purge élargie aux BRUTS ICS remplaçables (167u, recapturés au ↻) et aux ORPHELINS non préfixés de la migration 166 (le quota 5 Mo partagé des 4 variantes étouffait le flux le plus gros : écritures silencieusement échouées, grille vide au rechargement) ; préférences/saisies JAMAIS jetées
 try{if(localStorage.getItem(lsKey166("edt2-schema"))!==String(LS_SCHEMA)){const LS_ANNUAL=["edt2-sources","edt2-sync","edt2-etag","edt2-feederrs","edt2-diff","edt2-slots","edt2-virtf","edt2-teachers","edt2-rooms"];// reconstruisables depuis les flux
-for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);const kk=lsRaw166(k);if(typeof kk==="string"&&(LS_ANNUAL.includes(kk)||k.indexOf("edt2-events")===0||lsScan166(k,"events")||k.indexOf("edt2-etag|")===0||lsScan166(k,"etag|")))localStorage.removeItem(k);}// SUITE 161 : les clés etag PAR PAGE (edt2-etag|/v3/…) purgées comme l'ancienne clé unique ; SUITE 166 : variantes préfixées couvertes
+for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);const kk=lsRaw166(k);if(typeof kk==="string"&&(LS_ANNUAL.includes(kk)||k.indexOf("edt2-events")===0||lsScan166(k,"events")||k.indexOf("edt2-etag|")===0||lsScan166(k,"etag|")||kk.indexOf("edt2-ics-")===0&&!/edt2-ics-(ens|src)-/.test(kk)))localStorage.removeItem(k);}// SUITE 161 : les clés etag PAR PAGE (edt2-etag|/v3/…) purgées comme l'ancienne clé unique ; SUITE 166 : variantes préfixées couvertes ; SUITE 167y : bruts ICS remplaçables (edt2-ics-*, hors ens/src l'Irremplaçable) purgés au bump — ens/src conservés même non préfixés (survie à la mort des flux personnels)
 localStorage.setItem(lsKey166("edt2-schema"),String(LS_SCHEMA));}}catch(e){/* stockage indisponible : ignoré (la suite 83 signalera dans l'onglet Flux) */}// Colonnes de groupes couvertes par un créneau : un cours mutualisé (promo entière,
 // option, TD commun) couvre toutes ses colonnes, un créneau de sous-groupe reste dans la sienne.
 function coveredColumns(ev,cols,promo){const gs=ev.groups||[];const idxs=[];cols.forEach((c,i)=>{const cc=groupClosure(c,promo);if(gs.some(g=>cc.has(g)||groupClosure(g,promo).has(c)))idxs.push(i);});return idxs.length?idxs:cols.map((_,i)=>i);}// Répartition des créneaux : colonnes de groupes + sous-colonnes anti-superposition.
