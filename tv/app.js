@@ -6280,6 +6280,67 @@ function App() {
     out.sort((a, b) => (a.t === "seq" ? a.evs[0].start : a.e.start) - (b.t === "seq" ? b.evs[0].start : b.e.start));
     return out;
   }, [devoirsWkRef, allEvents]);
+  // ---------- SUITE 167p (recette 07/12) : modale annuelle « Devoirs » par promo —
+  // (a) ENTÊTE FIXE : l'ascenseur vit sur la LISTE seule (plus sur la modale entière) ;
+  // (b) position d'ouverture : la liste démarre sur la SEMAINE EN COURS (premier
+  //     séparateur ≥ semaine courante ; bas de liste si tout est écoulé) ;
+  // (c) SÉPARATEURS DE SEMAINE à chaque frontière, partie grisée incluse :
+  //     « Semaine en cours (n° X) » à la transition grisé/clair, « Semaine prochaine
+  //     (n° X) » au saut suivant, puis « Semaine n° X » ; semaine de vacances
+  //     universitaires : « ✈ Vacances — <nom> » (même vacOf que l'étiquette avion
+  //     de l'agenda) ;
+  // (d) COULEUR : les dates des devoirs de la semaine EN COURS prennent la couleur
+  //     de la promo (vert B1 · bleu B2 · rouge B3). La vue « Devoirs de la semaine »
+  //     (suite 129) et les compteurs du menu ne sont PAS touchés.
+  const devoirsListRef167p = useRef(null);
+  const isoWeekOf167p = d => {
+    // numéro ISO 8601 (calendrier « Numéros de semaine »)
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dn = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - dn);
+    const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return Math.ceil(((t.getTime() - y0.getTime()) / 864e5 + 1) / 7);
+  };
+  const wkKey167p = t => {
+    const w = new Date(t);
+    w.setHours(0, 0, 0, 0);
+    w.setDate(w.getDate() - (w.getDay() + 6) % 7);
+    return w.getTime();
+  };
+  const curWk167p = wkKey167p(new Date());
+  const devoirsChip167p = devoirsWkChip129[devoirsPromo] || "text-slate-300";
+  const devoirsSep167p = useMemo(() => {
+    // lignes affichées : séparateur inséré à chaque changement de semaine
+    const out = [];
+    let wk = null;
+    for (const r of devoirsRows) {
+      const k = wkKey167p(r.t === "seq" ? r.evs[0].start : r.e.start);
+      if (k !== wk) {
+        out.push({
+          t: "sep",
+          wk: k
+        });
+        wk = k;
+      }
+      out.push(r);
+    }
+    return out;
+  }, [devoirsRows]);
+  useEffect(() => {
+    // (b) scroll d'ouverture : semaine en cours, sinon première semaine ≥, sinon bas de liste
+    if (!devoirsPromo || !devoirsListRef167p.current) return;
+    const el = devoirsListRef167p.current;
+    let target = null;
+    for (const n of el.querySelectorAll("[data-wk]")) {
+      if (Number(n.getAttribute("data-wk")) >= curWk167p) {
+        target = n;
+        break;
+      }
+    }
+    if (target) target.scrollIntoView({
+      block: "start"
+    });else el.scrollTop = el.scrollHeight;
+  }, [devoirsPromo, devoirsSep167p]);
   // une séquence est « hétérogène » sur un jour si salles/groupes differents ou créneaux non contigus
   const [replanCopied, setReplanCopied] = useState(null);
   const runReplan = (ev, promoHint) => {
@@ -7137,8 +7198,10 @@ function App() {
     className: "fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[60]",
     onClick: () => setDevoirsPromo(null)
   }, /*#__PURE__*/React.createElement("div", {
-    className: "bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[80vh] overflow-y-auto p-4",
+    className: "bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[80vh] flex flex-col",
     onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "p-4 pb-2 shrink-0"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between mb-1"
   }, /*#__PURE__*/React.createElement("p", {
@@ -7148,13 +7211,29 @@ function App() {
     className: "text-slate-500 hover:text-slate-200 text-lg leading-none px-1"
   }, "✕")), /*#__PURE__*/React.createElement("p", {
     className: "text-[11px] text-slate-500 mb-2"
-  }, "Évaluations de l'année détectées au titre (devoir, examen, contrôle, interrogation, soutenance). « 1/3 temps » exclu : info surveillance, pas un devoir. Les écoulés sont en gris. Soutenances en séquence repliable (▸) : dépliant = jours avec amplitude horaire (1re–dernière séance, salles du jour), détail par créneau si les groupes diffèrent."), devoirsList.length === 0 && /*#__PURE__*/React.createElement("p", {
+  }, "Évaluations de l'année détectées au titre (devoir, examen, contrôle, interrogation, soutenance). « 1/3 temps » exclu : info surveillance, pas un devoir. Les écoulés sont en gris. Soutenances en séquence repliable (▸) : dépliant = jours avec amplitude horaire (1re–dernière séance, salles du jour), détail par créneau si les groupes diffèrent.")), /*#__PURE__*/React.createElement("div", {
+    ref: devoirsListRef167p,
+    className: "overflow-y-auto px-4 pb-4"
+  }, devoirsList.length === 0 && /*#__PURE__*/React.createElement("p", {
     className: "text-[11px] text-slate-500"
-  }, "Aucun devoir trouvé. Si la promo vient d'être synchronisée, la liste se remplit au prochain « ↻ »."), devoirsRows.map((r, i) => r.t === "ev" ? /*#__PURE__*/React.createElement("div", {
+  }, "Aucun devoir trouvé. Si la promo vient d'être synchronisée, la liste se remplit au prochain « ↻ »."), devoirsSep167p.map((r, i) => r.t === "sep" ? (() => {
+    // séparateur : en cours / prochaine / n° X / vacances ✈
+    const vac = vacOf(new Date(r.wk));
+    const n = isoWeekOf167p(new Date(r.wk));
+    const cur = r.wk === curWk167p;
+    const nxt = r.wk === curWk167p + 7 * 864e5;
+    const label = vac ? "✈ Vacances — " + vac + " · semaine n° " + n : cur ? "Semaine en cours (n° " + n + ")" : nxt ? "Semaine prochaine (n° " + n + ")" : "Semaine n° " + n;
+    const cls = vac ? "text-amber-300" : cur ? devoirsChip167p : r.wk < curWk167p ? "text-slate-600" : "text-slate-400";
+    return /*#__PURE__*/React.createElement("div", {
+      key: "sep167p@" + r.wk,
+      "data-wk": r.wk,
+      className: "pt-2 pb-1 text-[10px] uppercase tracking-wide font-semibold border-t border-slate-700/70 first:border-t-0 " + cls
+    }, label);
+  })() : r.t === "ev" ? /*#__PURE__*/React.createElement("div", {
     key: (r.e.id || "") + "@" + r.e.start.getTime() + "@" + i,
-    className: "flex flex-wrap items-baseline gap-x-2 gap-y-0 py-1 border-t border-slate-800 first:border-t-0 " + (r.e.end.getTime() < today.getTime() ? "opacity-40" : "")
+    className: "flex flex-wrap items-baseline gap-x-2 gap-y-0 py-1 " + (i > 0 && devoirsSep167p[i - 1].t !== "sep" ? "border-t border-slate-800 " : "") + (r.e.end.getTime() < today.getTime() ? "opacity-40" : "")
   }, /*#__PURE__*/React.createElement("span", {
-    className: "text-[11px] text-slate-300 whitespace-nowrap"
+    className: "text-[11px] whitespace-nowrap " + (wkKey167p(r.e.start) === curWk167p ? devoirsChip167p + " font-semibold" : "text-slate-300")
   }, new Date(r.e.start).toLocaleDateString("fr-FR", {
     weekday: "short",
     day: "numeric",
@@ -7180,7 +7259,7 @@ function App() {
     const dayKeys = Object.keys(byDay).sort((a, b) => byDay[a][0].start - byDay[b][0].start);
     return /*#__PURE__*/React.createElement("div", {
       key: "seq@" + r.key + "@" + i,
-      className: "border-t border-slate-800 first:border-t-0 " + (past ? "opacity-40" : "")
+      className: (i > 0 && devoirsSep167p[i - 1].t !== "sep" ? "border-t border-slate-800 " : "") + (past ? "opacity-40" : "")
     }, /*#__PURE__*/React.createElement("button", {
       onClick: () => setSoutOpen(o => ({
         ...o,
@@ -7191,7 +7270,7 @@ function App() {
     }, /*#__PURE__*/React.createElement("span", {
       className: "text-[10px] text-amber-300 font-semibold w-4 shrink-0"
     }, open ? "▾" : "▸"), /*#__PURE__*/React.createElement("span", {
-      className: "text-[11px] text-slate-400 whitespace-nowrap"
+      className: "text-[11px] whitespace-nowrap " + (wkKey167p(evs[0].start) === curWk167p ? devoirsChip167p + " font-semibold" : "text-slate-400")
     }, evs.length, " séances · du ", new Date(evs[0].start).toLocaleDateString("fr-FR", {
       day: "numeric",
       month: "numeric"
@@ -7245,7 +7324,7 @@ function App() {
         className: "text-[10px] text-slate-500"
       }, e.location)));
     }));
-  }))), showDiff && diff && diff.items.length > 0 && (() => {
+  })))), showDiff && diff && diff.items.length > 0 && (() => {
     // Suite 79 : vue FILTRÉE sur un agenda favori (badge Δ de la liste des favoris)
     // ou vue globale (badge Δ de l'entête, comportement suite 71 conservé).
     // Suite 86 : lecture en sous-types — le global dit « ce qui a changé dans le
