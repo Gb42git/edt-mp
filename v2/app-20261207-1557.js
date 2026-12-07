@@ -652,7 +652,7 @@ const halfPm=refT.getHours()*60+refT.getMinutes()>=TV_SPLIT;const inWin=(e,pm)=>
 const evsDay161={};for(const p of PROMO_KEYS)evsDay161[p]=(allEvents[p]||[]).filter(e=>e.summary!=="Vide"&&sameDay(e.start,day));const leavesDay161={};for(const p of PROMO_KEYS){const ls154=tvLeaves154(p);leavesDay161[p]=ls154.filter(g=>evsDay161[p].some(e=>evVis154(e,[g],p))||tvdiff143.ghosts.some(gh=>gh.p===p&&sameDay(gh.start,day)&&ghLeaf161(gh.gs,g,p)));}// Promos présentes (les ABSENTES sont masquées) puis zones haut/bas : paires
 // inséparables BUT1+CiTiSE1 (haut) / BUT2+CiTiSE2 (bas), le reste vers la moitié
 // la moins chargée (équilibre des colonnes, tie → haut).
-// SUITE 154 : promo MASQU��E (menu Options) ou sans AUCUN créneau sur une
+// SUITE 154 : promo MASQUÉE (menu Options) ou sans AUCUN créneau sur une
 // feuille visible → absente de l'écran (les autres s'élargissent).
 // SUITE 161 : « feuille visible » = feuille non vide du jour (leavesDay161).
 const present=PROMO_KEYS.filter(p=>{const ls161=leavesDay161[p];return ls161.length&&evs[p].some(e=>evVis154(e,ls161,p));});const PAIRS=[["MP-1A","CiTiSE1-IUTD"],["MP-2A","CiTiSE2-IUTD"]];const zones=[[],[]];for(let z=0;z<2;z++)for(const p of PAIRS[z])if(present.includes(p))zones[z].push(p);const rest=present.filter(p=>!PAIRS[0].includes(p)&&!PAIRS[1].includes(p));const wOf=p=>leavesDay161[p].length;// SUITE 154/161 : largeurs sur les feuilles VISIBLES (non vides du jour)
@@ -746,7 +746,7 @@ const TODAY_CSS_146=".head-today{background:rgba(99,102,241,0.4);color:#eef2ff}"
 // titre ou les badges du popup. planT = enseignants sélectionnés (surbrillance / « Seulement »),
 // planHide = mode masquage des séances d'autrui, planOpen = replis manuels par section,
 // planAll = « Tout replier / Tout déplier » global (null = défaut : ancre seule).
-const[plan,setPlan]=useState(null);const[planT,setPlanT]=useState([]);const[planHide,setPlanHide]=useState(false);const[planOpen,setPlanOpen]=useState(null);const[planAll,setPlanAll]=useState(null);// suite 74c : ligne « D��tails » du popup réduite par défaut (le DESCRIPTION ICS est souvent
+const[plan,setPlan]=useState(null);const[planT,setPlanT]=useState([]);const[planHide,setPlanHide]=useState(false);const[planOpen,setPlanOpen]=useState(null);const[planAll,setPlanAll]=useState(null);// suite 74c : ligne « Détails » du popup réduite par défaut (le DESCRIPTION ICS est souvent
 // long) ; se réinitialise à chaque nouvelle case ouverte.
 const[detailOpen,setDetailOpen]=useState(false);useEffect(()=>{setDetailOpen(false);},[selected]);const closeDetail=()=>{setNav(null);setSelected(null);};const applyNav=choice=>{const t=nav;if(!t||!t.ok)return;const isBranch=ETUD_PROMO[(t.value||"").toUpperCase()]!==undefined;const ns={id:nid.current++,kind:t.kind,promo:t.kind==="promo"?t.promo:"MP-2A",groups:t.kind==="promo"?isBranch?[]:[t.value]:[],teacher:t.kind==="teacher"?t.value:null,room:t.kind==="room"?t.value:null,course:t.kind==="cours"?t.value:null,collapsed:false};// Suite 88 : le nouvel agenda HÉRITE du créneau cliqué — vue Semaine : sa semaine
 // (wk) ; vue Journée : son jour (jourSel posé sur ce jour, navigation globale).
