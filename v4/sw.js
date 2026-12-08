@@ -4,7 +4,7 @@
 //   réseau continue en arrière-plan pour mettre le cache à jour (MAJ préparée) ;
 // - hors ligne : rejet réseau immédiat → cache.
 // Les données sont publiées la nuit : la version en cache reste de toute façon exploitable.
-const CACHE = 'edt-mp-v4-20261208-1024';
+const CACHE = 'edt-mp-v4-20261208-1214';
 const NET_TIMEOUT = 3000;
 // SUITE 128 : page hors ligne lisible (mode avion avec cache vide — REMPLACE le texte brut
 // « Hors ligne » sur fond noir). Uniquement pour les navigations ; la gate et les assets
@@ -19,7 +19,7 @@ self.addEventListener('install', (e) => e.waitUntil((async () => {
   // contrairement à cache.addAll) et n'écrase jamais une entrée déjà fraîche.
   try {
     const c = await caches.open(CACHE);
-    const PRELOAD = ['./', './manifest.json', './app-20261208-1024.js', './vendor/react.min.js', './vendor/reactdom.min.js', '/edt-mp/tw.css', '/edt-mp/flux/feeds-mp-2026-2027.json', './icon-192.png', './icon-512.png', './icon-m-192.png', './icon-m-512.png'];
+    const PRELOAD = ['./', './manifest.json', './app-20261208-1214.js', './vendor/react.min.js', './vendor/reactdom.min.js', '/edt-mp/tw.css', '/edt-mp/flux/feeds-mp-2026-2027.json', '/edt-mp/config-mp-2026-2027.json', './icon-192.png', './icon-512.png', './icon-m-192.png', './icon-m-512.png'];
     await Promise.all(PRELOAD.map(async (u) => {
       if (await c.match(u)) return;
       try {
@@ -74,6 +74,9 @@ self.addEventListener('fetch', (e) => {
     // et est donc mis en cache normalement : c'est le REPLI HORS LIGNE des flux (source
     // unique, KNOWN_FEEDS retiré du bundle). Le filtre ?v= ne garde que les entrées héritées
     // des anciens SW, purgées à l'activation.
+    // SUITE 173 (P2-b) : MÊME mécanique pour la CONFIG DÉPARTEMENTALE config-mp-<année>.json
+    // (URL stable, préchargée au PRELOAD) : mise en cache normale = repli hors ligne ; en
+    // son absence, l'app retombe sur la config EMBARQUÉE (miroir : identique en MP).
     const SKIP166 = e.request.url.indexOf('?url=') !== -1 || /\/feeds-[^/?]*\.json\?v=/.test(e.request.url);
     const netP = fetch(e.request).then((res) => {
       // Suite 88 : les réponses OPQUES (scripts cross-origin comme le CDN Tailwind,
