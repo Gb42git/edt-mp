@@ -1,0 +1,29 @@
+name: tw-check
+
+# SUITE 168g (⑥-bis, combo C — acté en discussion) : garde-fou tw.css.
+# Toute classe utilisée dans les bundles publiés doit exister dans tw.css
+# (génération 166z statique) — sinon style manquant SILENCIEUX.
+# Ce workflow vérifie ce qui est RÉELLEMENT servi ; la génération reste un
+# acte rare hors ligne (boucle 166z). Aucune config exposée : le script lit
+# uniquement tw.css + les bundles du dépôt.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  tw-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: "Classes utilisées vs tw.css"
+        run: node .github/tw-check.js tw.css v2/app.js v3/app.js v4/app.js tv/app.js
