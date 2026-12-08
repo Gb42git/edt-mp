@@ -29,7 +29,11 @@ const PROXY_URL="https://edt-mp-proxy.gb42.workers.dev/?url=";// SUITE 169a (ext
 const DATA_YEAR="2026-2027";// année du fichier flux de repli (feeds-mp-<DATA_YEAR>.json) et de la base publiée
 const schoolYearOf=d=>{const y=d.getFullYear();return d.getMonth()>=7?y+"-"+(y+1):y-1+"-"+y;};// getMonth() janvier=0 : août (7) → bascule sur l'année scolaire suivante
 const SCHOOL_YEAR=schoolYearOf(new Date());// année N (l'année change automatiquement le 1er août)
-const feedsUrlOf=y=>"https://gb42git.github.io/edt-mp/flux/feeds-mp-"+y+".json";const FEEDS_JSON_URL=feedsUrlOf(SCHOOL_YEAR);// année courante par défaut (suite 107)
+// SUITE 177 (chantier B, GO) : CHEMINS RELATIFS — plus aucune URL absolue gb42git.github.io
+// dans l'app : le flux et la config sont lus relativement au dossier de la variante
+// (../flux/, ../config-…), ce qui résout à l'identique sur /edt-mp/v2|v3|v4|tv/ ET rend
+// l'appli RELOCALISABLE telle quelle (futur /edt-iutse/, miroir local, autre domaine).
+const feedsUrlOf=y=>"../flux/feeds-mp-"+y+".json";const FEEDS_JSON_URL=feedsUrlOf(SCHOOL_YEAR);// année courante par défaut (suite 107)
 const FEEDS_FALLBACK_URL=feedsUrlOf(DATA_YEAR);// repli si l'année N n'est pas encore publiée
 // ---- SUITE 173 (palier 2, P2-b) : CONFIG DÉPARTEMENTALE EXTERNALISÉE ----
 // Même mécanique que le fichier flux (169a) : le fichier « config-mp-<année>.json »,
@@ -39,7 +43,8 @@ const FEEDS_FALLBACK_URL=feedsUrlOf(DATA_YEAR);// repli si l'année N n'est pas 
 // TEST MIROIR (gen-mirror.js) garantit qu'elle est IDENTIQUE au fichier publié — en
 // 2026-2027, appliquer la config ou garder le repli ne change RIEN (0 écart mesuré).
 // Chargement en cache:"reload" à URL STABLE (précachée par le SW = repli hors ligne).
-const configUrlOf=y=>"https://gb42git.github.io/edt-mp/config-mp-"+y+".json";const CONFIG_URL=configUrlOf(SCHOOL_YEAR);// année courante par défaut (même logique que les flux)
+const configUrlOf=y=>"../config-mp-"+y+".json";// SUITE 177 : chemin relatif (comme le flux)
+const CONFIG_URL=configUrlOf(SCHOOL_YEAR);// année courante par défaut (même logique que les flux)
 const CONFIG_FALLBACK_URL=configUrlOf(DATA_YEAR);// repli si l'année N n'est pas encore publiée
 // ---- SUITE 167u (A1, décision 167q/167r) : fenêtre « année en cours » de la Synthèse
 // DÉRIVÉE de SCHOOL_YEAR — plus AUCUNE année codée en dur : au 1er août suivant, SCHOOL_YEAR
@@ -928,7 +933,8 @@ const favLabel=s=>s.kind==="promo"?(PROMOS[s.promo]||{label:s.promo}).label+(s.g
 // l'état d'ouverture de l'App (les favoris). next calculé AVANT setSlots (mocks).
 const showFavsOnly=()=>{if(!favs.length)return;const next=favs.map(f=>({id:nid.current++,collapsed:false,groups:[],teacher:null,room:null,course:null,...f.s}));setSlots(next);};// Suite 61 : lien de partage — URL « #a=<base64 de la pile d'agendas> » copiée dans
 // le presse-papier. À l'ouverture, la pile partagée PRIME sur favoris/dernier état.
-const shareLink=()=>{const payload=slots.map(s=>({kind:s.kind,promo:s.promo||null,groups:(s.groups||[]).slice(),teacher:s.teacher||null,room:s.room||null,course:s.course||null}));const url=(typeof location!=="undefined"&&location&&location.href?location.href.split("#")[0]:"https://gb42git.github.io/edt-mp/v2/")+"#a="+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url);}catch(e){}setShareDone(true);setTimeout(()=>setShareDone(false),2500);};// ---- Agendas empilables ----
+const shareLink=()=>{const payload=slots.map(s=>({kind:s.kind,promo:s.promo||null,groups:(s.groups||[]).slice(),teacher:s.teacher||null,room:s.room||null,course:s.course||null}));const url=(typeof location!=="undefined"&&location&&location.href?location.href.split("#")[0]:"./")+"#a="+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));// SUITE 177 : repli relatif (plus d URL absolue en dur)
+try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url);}catch(e){}setShareDone(true);setTimeout(()=>setShareDone(false),2500);};// ---- Agendas empilables ----
 const[slots,setSlots]=useState(()=>{// Suite 61 : lien de partage « #a= » (base64 de la pile d'agendas) — s'il est
 // présent dans l'URL, il PRIME sur les favoris et le dernier état enregistré.
 try{if(typeof location!=="undefined"&&location&&location.hash&&location.hash.indexOf("#a=")===0){const arr=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));if(Array.isArray(arr)&&arr.length&&arr.every(x=>x&&typeof x.kind==="string")){return arr.map((s,i)=>({id:i+1,collapsed:false,groups:[],teacher:null,room:null,course:null,...s}));}}}catch(e){}if(favs.length)return favs.map((f,i)=>({id:i+1,collapsed:false,groups:[],teacher:null,room:null,course:null,...f.s}));const saved=load("edt2-slots");if(saved&&Array.isArray(saved)&&saved.length){return saved.map(s=>({collapsed:false,groups:[],teacher:null,room:null,course:null,promo:"MP-2A",...s}));}return[{id:1,kind:"promo",promo:"MP-2A",groups:["MA1"],teacher:null,room:null,collapsed:false}];});useEffect(()=>{store("edt2-slots",slots);},[slots]);useEffect(()=>{nid.current=Math.max(2,...slots.map(x=>x.id+1));},[]);// « Journée ajustée » : hauteur d'heure basée sur l'espace RÉELLEMENT disponible
