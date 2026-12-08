@@ -1,0 +1,40 @@
+{
+  "_aide": "GABARIT du fichier de flux ICS ADE pour le département Génie Biologique (GB) (IUT Saint-Étienne). SUITE 169a : les flux vivent dans flux/feeds-<dept>-<année>.json, SOURCE UNIQUE (plus de liste embarquée dans l'application). Les URLs sont LAISSÉES VIDES : chaque SI/service remplace \"\" par le lien ICS anonyme extrait d'ADE pour chaque promo (menu ADE > extractions > calendrier anonyme). Les branches ADE ci-dessous proviennent de la capture de l'arbre « Étudiants » du 07/12/2026 ( reconstruction IUTSE, captures 0040xx) : à re-vérifier à chaque rentrée.",
+  "_consigne": "À CHAQUE RENTRÉE : 1) récupérer les liens ICS anonymes par promo dans ADE ; 2) remplacer chaque \"url\": \"\" par le lien complet https ; 3) bouton « Commit changes » sur github.com. Les clés « name » et « promo » sont déjà en place. Une promo ajoutée/retirée dans ADE = ajuster la liste.",
+  "_consigne2": "Le flux « Événements du département » (créneaux sans étudiants : soutenances, alternance) se déclare avec \"promo\": null. Toujours copier une URL ADE telle quelle : les tokens ne se reconstruisent pas.",
+  "_format": "flux = [{ \"name\": libellé affiché, \"promo\": clé promotion ou null pour les événements département, \"url\": lien ICS complet https }]. Clés promo de ce gabarit : GB-Stre1, GB-Stre2, GB-Stre3, GB-Stre4, GB-Stre5, GB-Stre6.",
+  "_secours": "Si ce fichier contient moins de 8 flux valides (ou des URLs vides), l'onglet Flux affiche « fichier flux injoignable ou invalide » ; hors ligne, le service worker sert la dernière version chargée avec succès.",
+  "_branches_ade": "Description des branches ADE par promo (reconstruction du 07/12/2026) : GB-Stre1 = GB Stre1 (S1) (branches ADE : A, B, C (TP ×2 chacun)) ; GB-Stre2 = GB Stre2 (S2) (idem Stre1) ; GB-Stre3 = GB Stre3 (S3) (idem Stre1) ; GB-Stre4 = GB Stre4 (S4) (idem Stre1) ; GB-Stre5 = GB Stre5 (S5) (branches ADE : Alt (Alt 1, Alt 2, Alt 25/26), Fl (Fl 1, Fl 2, Fl 3)) ; GB-Stre6 = GB Stre6 (S6) (branches ADE : Alt (Alt 1, Alt 2, Alt 25-26), FI (FI 1 à FI 4))",
+  "flux": [
+    {
+      "name": "GB Stre1 (S1)",
+      "promo": "GB-Stre1",
+      "url": ""
+    },
+    {
+      "name": "GB Stre2 (S2)",
+      "promo": "GB-Stre2",
+      "url": ""
+    },
+    {
+      "name": "GB Stre3 (S3)",
+      "promo": "GB-Stre3",
+      "url": ""
+    },
+    {
+      "name": "GB Stre4 (S4)",
+      "promo": "GB-Stre4",
+      "url": ""
+    },
+    {
+      "name": "GB Stre5 (S5)",
+      "promo": "GB-Stre5",
+      "url": ""
+    },
+    {
+      "name": "GB Stre6 (S6)",
+      "promo": "GB-Stre6",
+      "url": ""
+    }
+  ]
+}
