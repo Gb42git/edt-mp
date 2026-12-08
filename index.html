@@ -44,7 +44,7 @@ async function tryOpen(){
     const pw=document.getElementById('pw').value;
     const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));
     const hex=[...new Uint8Array(d)].map((b)=>b.toString(16).padStart(2,'0')).join('');
-    if(hex===H){location.replace('/edt-mp/v2/');return;}
+    if(hex===H){location.replace('v2/') /* SUITE 177 : relatif, relocalisable */;return;}
     err.style.display='block';
   }catch(x){err.style.display='block';}
   btn.disabled=false;btn.textContent='Ouvrir l\'emploi du temps';
