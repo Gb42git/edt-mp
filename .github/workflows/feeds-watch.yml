@@ -1,0 +1,35 @@
+name: feeds-watch
+
+# SUITE 175 : surveillance des flux ICS — rotation ADE sur 3 ans, à date inconnue
+# (l'année N-2 sort quand l'administration n'en a plus besoin : une URL peut
+# casser EN PLEIN SEMESTRE). Cron hebdomadaire (lundi 06:30 UTC = 07:30 Paris) :
+#   - teste chaque flux du fichier flux de l'année courante (HTTP + BEGIN:VCALENDAR,
+#     même critère que le bouton ↻ ICS de l'appli) ;
+#   - flux cassé → run ROUGE + ISSUE ouverte (label feeds-watch), mise à jour
+#     seulement si l'état change (pas de spam), fermée TOUTE SEULE une fois réparé ;
+#   - tout vert → run vert, rien à faire.
+# Lundi matin = la casse de la semaine (rotation du vendredi soir comprise) est
+# vue avant les cours. Déclenchement manuel possible (workflow_dispatch) pour
+# vérifier juste après un changement d'URLs.
+
+on:
+  schedule:
+    - cron: "30 6 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  feeds-watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: "Tester les flux ICS de l'année courante (ouvrir/fermer l'issue)"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/feeds-watch.mjs
