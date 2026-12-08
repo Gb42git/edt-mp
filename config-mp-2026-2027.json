@@ -1,0 +1,756 @@
+{
+  "_meta": "Config départementale GÉNÉRÉE (palier 2, suite P2-a) depuis tree/ujm-2026-2027.json — ne pas éditer à la main : modifier gen/overrides-mp-2026-2027.json et re-générer.",
+  "_date": "2026-12-08",
+  "_annee": "2026-2027",
+  "dept": {
+    "name": "Mesures Physiques",
+    "iut": "IUT Saint-Étienne (UJM)"
+  },
+  "promos": {
+    "MP-1A": {
+      "label": "BUT1",
+      "short": "B1",
+      "tree": {
+        "MP-1A": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "A": [
+          "A1-6",
+          "A7-12"
+        ],
+        "B": [
+          "B1-6",
+          "B7-12"
+        ],
+        "C": [
+          "C1-6",
+          "C7-12"
+        ],
+        "D": [
+          "D1-6",
+          "D7-12",
+          "D13-18"
+        ]
+      },
+      "chips": [
+        {
+          "label": "TD",
+          "items": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "label": "TP",
+          "items": [
+            "A1-6",
+            "A7-12",
+            "B1-6",
+            "B7-12",
+            "C1-6",
+            "C7-12",
+            "D1-6",
+            "D7-12",
+            "D13-18"
+          ]
+        }
+      ],
+      "tdRoots": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "optRoots": null,
+      "defaultCols": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "MP-2A": {
+      "label": "BUT2",
+      "short": "B2",
+      "tree": {
+        "MP-2A": [
+          "TI",
+          "MCPC",
+          "MAE"
+        ],
+        "TI": [
+          "TA"
+        ],
+        "MCPC": [
+          "MA",
+          "MB",
+          "MAE"
+        ],
+        "MAE": [
+          "EA"
+        ],
+        "TA": [
+          "TA1"
+        ],
+        "MA": [
+          "MA1",
+          "MA2"
+        ],
+        "MB": [
+          "MB3"
+        ],
+        "EA": [
+          "EA1"
+        ]
+      },
+      "chips": [
+        {
+          "label": "Option",
+          "items": [
+            "TI",
+            "MAE",
+            "MCPC"
+          ],
+          "gap": true
+        },
+        {
+          "label": "TD",
+          "items": [
+            "TA|EA",
+            "MA",
+            "MB"
+          ]
+        },
+        {
+          "label": "TP",
+          "items": [
+            "TA1",
+            "EA1",
+            "MA1",
+            "MA2",
+            "MB3"
+          ],
+          "row": true
+        }
+      ],
+      "tdRoots": [
+        "TA",
+        "MA",
+        "MB",
+        "EA"
+      ],
+      "optRoots": [
+        "TI",
+        "MCPC",
+        "MAE"
+      ],
+      "defaultCols": [
+        "TA",
+        "MA",
+        "MB",
+        "EA"
+      ]
+    },
+    "MP-2A-ALT": {
+      "label": "BUT2 ALT",
+      "short": "B2alt",
+      "tree": {
+        "MP-2A-ALT": [
+          "ALT1",
+          "ALT2"
+        ]
+      },
+      "chips": [
+        {
+          "label": "TD",
+          "items": [
+            "ALT1",
+            "ALT2"
+          ]
+        }
+      ],
+      "tdRoots": [
+        "ALT1",
+        "ALT2"
+      ],
+      "optRoots": null,
+      "defaultCols": [
+        "ALT1",
+        "ALT2"
+      ]
+    },
+    "MP-3A-MAE": {
+      "label": "BUT3 MAE",
+      "short": "B3mae",
+      "tree": {
+        "MP-3A-MAE": [
+          "INI",
+          "ALT",
+          "ALT1",
+          "ALT2"
+        ]
+      },
+      "chips": [
+        {
+          "label": "TP",
+          "items": [
+            "INI",
+            "ALT1",
+            "ALT2"
+          ]
+        }
+      ],
+      "tdRoots": [
+        "INI",
+        "ALT",
+        "ALT1",
+        "ALT2"
+      ],
+      "optRoots": null,
+      "defaultCols": [
+        "INI",
+        "ALT1",
+        "ALT2"
+      ]
+    },
+    "MP-3A-TECHVIMAT": {
+      "label": "BUT3 TVM",
+      "short": "B3tvm",
+      "tree": {
+        "MP-3A-TECHVIMAT": [
+          "Groupe A",
+          "Groupe B",
+          "Gr 1",
+          "Gr 2",
+          "Gr 3"
+        ]
+      },
+      "chips": [
+        {
+          "label": "TP",
+          "items": [
+            "Groupe A",
+            "Groupe B",
+            "Gr 1",
+            "Gr 2",
+            "Gr 3"
+          ]
+        }
+      ],
+      "tdRoots": [
+        "Groupe A",
+        "Groupe B"
+      ],
+      "optRoots": null,
+      "defaultCols": [
+        "Groupe A",
+        "Groupe B"
+      ]
+    },
+    "MP-3A-AVTECH": {
+      "label": "BUT3 AVTECH",
+      "short": "B3av",
+      "tree": {
+        "MP-3A-AVTECH": [
+          "A",
+          "B"
+        ]
+      },
+      "chips": [
+        {
+          "label": "TP",
+          "items": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "tdRoots": [
+        "A",
+        "B"
+      ],
+      "optRoots": null,
+      "defaultCols": [
+        "A",
+        "B"
+      ]
+    },
+    "CiTiSE1-IUTD": {
+      "label": "CiTiSE1",
+      "short": "C1",
+      "tree": {
+        "CiTiSE1-IUTD": [
+          "IUTD1",
+          "IUTD2"
+        ]
+      },
+      "chips": [
+        {
+          "label": "TP",
+          "items": [
+            "IUTD1",
+            "IUTD2"
+          ]
+        }
+      ],
+      "tdRoots": [
+        "IUTD1",
+        "IUTD2"
+      ],
+      "optRoots": null,
+      "defaultCols": [
+        "IUTD1",
+        "IUTD2"
+      ]
+    },
+    "CiTiSE2-IUTD": {
+      "label": "CiTiSE2",
+      "short": "C2",
+      "tree": {
+        "CiTiSE2-IUTD": [
+          "IUTD1"
+        ]
+      },
+      "chips": [
+        {
+          "label": "TP",
+          "items": [
+            "IUTD1"
+          ]
+        }
+      ],
+      "tdRoots": [
+        "IUTD1"
+      ],
+      "optRoots": null,
+      "defaultCols": [
+        "IUTD1"
+      ]
+    }
+  },
+  "families": {
+    "promos": {
+      "MP-1A": "but1",
+      "MP-2A": "but2",
+      "MP-2A-ALT": "but2",
+      "MP-3A-MAE": "but3",
+      "MP-3A-TECHVIMAT": "but3",
+      "MP-3A-AVTECH": "but3",
+      "CiTiSE1-IUTD": "citise",
+      "CiTiSE2-IUTD": "citise"
+    },
+    "groups": {
+      "MP-1A": "but1",
+      "A": "but1",
+      "B": "but1",
+      "C": "but1",
+      "D": "but1",
+      "A1-6": "but1",
+      "A7-12": "but1",
+      "B1-6": "but1",
+      "B7-12": "but1",
+      "C1-6": "but1",
+      "C7-12": "but1",
+      "D1-6": "but1",
+      "D7-12": "but1",
+      "D13-18": "but1",
+      "MP-2A": "but2",
+      "TI": "but2",
+      "MCPC": "but2",
+      "MAE": "but2",
+      "TA": "but2",
+      "MA": "but2",
+      "MB": "but2",
+      "EA": "but2",
+      "TA1": "but2",
+      "MA1": "but2",
+      "MA2": "but2",
+      "MB3": "but2",
+      "EA1": "but2",
+      "TA2": "but2",
+      "EA2": "but2",
+      "MB4": "but2",
+      "INI": "but3",
+      "ALT": "but3",
+      "ALT1": "but3",
+      "ALT2": "but3",
+      "MPH1": "but1",
+      "MPH2": "but2",
+      "MP-3A": "but3",
+      "MP3": "but3",
+      "3A": "but3",
+      "AVTECH": "but3",
+      "TECHVIMAT": "but3",
+      "TVM": "but3"
+    }
+  },
+  "nicknames": {
+    "CiTiSE1-IUTD": {
+      "ade": "Etud-CiTiSE1-IUTD",
+      "name": "CiTiSE1-IUTD",
+      "short": "CiTiSE1-IUTD"
+    },
+    "IUTD1": {
+      "ade": "Etud-CiTiSE2-IUTD1",
+      "name": "IUTD1",
+      "short": "IUTD1"
+    },
+    "IUTD2": {
+      "ade": "Etud-CiTiSE2-IUTD2",
+      "name": "IUTD2",
+      "short": "IUTD2"
+    },
+    "CiTiSE2-IUTD": {
+      "ade": "Etud-CiTiSE2-IUTD",
+      "name": "CiTiSE2-IUTD",
+      "short": "CiTiSE2-IUTD"
+    },
+    "MP-1A": {
+      "ade": "Etud-MP-1A",
+      "name": "MP-1A",
+      "short": "MP-1A"
+    },
+    "A": {
+      "ade": "A",
+      "name": "A",
+      "short": "A"
+    },
+    "A1-6": {
+      "ade": "A1-6",
+      "name": "A1-6",
+      "short": "A16"
+    },
+    "A7-12": {
+      "ade": "A7-12",
+      "name": "A7-12",
+      "short": "A712"
+    },
+    "B": {
+      "ade": "B",
+      "name": "B",
+      "short": "B"
+    },
+    "B1-6": {
+      "ade": "B1-6",
+      "name": "B1-6",
+      "short": "B16"
+    },
+    "B7-12": {
+      "ade": "B7-12",
+      "name": "B7-12",
+      "short": "B712"
+    },
+    "C": {
+      "ade": "C",
+      "name": "C",
+      "short": "C"
+    },
+    "C1-6": {
+      "ade": "C1-6",
+      "name": "C1-6",
+      "short": "C16"
+    },
+    "C7-12": {
+      "ade": "C7-12",
+      "name": "C7-12",
+      "short": "C712"
+    },
+    "D": {
+      "ade": "D",
+      "name": "D",
+      "short": "D"
+    },
+    "D1-6": {
+      "ade": "D1-6",
+      "name": "D1-6",
+      "short": "D16"
+    },
+    "D13-18": {
+      "ade": "D13-18",
+      "name": "D13-18",
+      "short": "D1318"
+    },
+    "D7-12": {
+      "ade": "D7-12",
+      "name": "D7-12",
+      "short": "D712"
+    },
+    "MP-2A": {
+      "ade": "Etud-MP-2A",
+      "name": "MP-2A",
+      "short": "MP-2A"
+    },
+    "MCPC": {
+      "ade": "MCPC",
+      "name": "MCPC",
+      "short": "MCPC"
+    },
+    "MA": {
+      "ade": "MA",
+      "name": "MA",
+      "short": "MA"
+    },
+    "MA1": {
+      "ade": "MA1",
+      "name": "MA1",
+      "short": "MA1"
+    },
+    "MA2": {
+      "ade": "MA2",
+      "name": "MA2",
+      "short": "MA2"
+    },
+    "MB": {
+      "ade": "MB",
+      "name": "MB",
+      "short": "MB"
+    },
+    "MB3": {
+      "ade": "MB3",
+      "name": "MB3",
+      "short": "MB3"
+    },
+    "MB4": {
+      "ade": "MB4",
+      "name": "MB4",
+      "short": "MB4"
+    },
+    "TD MAE": {
+      "ade": "TD MAE",
+      "name": "TD MAE",
+      "short": "TD MAE"
+    },
+    "EA": {
+      "ade": "EA",
+      "name": "EA",
+      "short": "EA"
+    },
+    "EA2": {
+      "ade": "EA2",
+      "name": "EA2",
+      "short": "EA2"
+    },
+    "EA1": {
+      "ade": "TP EA1",
+      "name": "EA1",
+      "short": "EA1"
+    },
+    "TI": {
+      "ade": "TI",
+      "name": "TI",
+      "short": "TI"
+    },
+    "TA": {
+      "ade": "TA",
+      "name": "TA",
+      "short": "TA"
+    },
+    "TA2": {
+      "ade": "TA2",
+      "name": "TA2",
+      "short": "TA2"
+    },
+    "TA1": {
+      "ade": "TP TA1",
+      "name": "TA1",
+      "short": "TA1"
+    },
+    "MP-2A-ALT": {
+      "ade": "Etud-MP-2A-ALT",
+      "name": "MP-2A-ALT",
+      "short": "MP-2A-ALT"
+    },
+    "ALT1": {
+      "ade": "MP3 MAE ALT1",
+      "name": "ALT1",
+      "short": "ALT1"
+    },
+    "ALT2": {
+      "ade": "MP3 MAE ALT2",
+      "name": "ALT2",
+      "short": "ALT2"
+    },
+    "MP-3A-AVTECH": {
+      "ade": "Etud-MP-3A-DU AVTECH",
+      "name": "MP-3A-AVTECH",
+      "short": "MP-3A-AVTECH"
+    },
+    "MP-3A-TECHVIMAT": {
+      "ade": "Etud-MP-3A-DU TECHVIMA",
+      "name": "MP-3A-TECHVIMAT",
+      "short": "MP-3A-TECHVIMAT"
+    },
+    "Gr 1": {
+      "ade": "TVM Gr 1",
+      "name": "Gr 1",
+      "short": "Gr 1"
+    },
+    "Gr 2": {
+      "ade": "TVM Gr 2",
+      "name": "Gr 2",
+      "short": "Gr 2"
+    },
+    "Gr 3": {
+      "ade": "TVM Gr 3",
+      "name": "Gr 3",
+      "short": "Gr 3"
+    },
+    "Groupe A": {
+      "ade": "TVM Groupe A",
+      "name": "Groupe A",
+      "short": "GrA"
+    },
+    "Groupe B": {
+      "ade": "TVM Groupe B",
+      "name": "Groupe B",
+      "short": "GrB"
+    },
+    "MP-3A-MAE": {
+      "ade": "Etud-MP-3A-MAE",
+      "name": "MP-3A-MAE",
+      "short": "MP-3A-MAE"
+    },
+    "ALT": {
+      "ade": "3A MAE ALT",
+      "name": "ALT",
+      "short": "ALT"
+    },
+    "INI": {
+      "ade": "MP3 MAE INI",
+      "name": "INI",
+      "short": "INI"
+    }
+  },
+  "aliases": {
+    "note": "table validée (diff arbre↔ICS proposé en discussion, jamais appliqué à l'aveugle)",
+    "promos": {
+      "Etud-MP-1A": "MP-1A",
+      "Etud-MP-2A": "MP-2A",
+      "Etud-MP-2A-ALT": "MP-2A-ALT",
+      "Etud-MP-3A-MAE": "MP-3A-MAE",
+      "Etud-MP-3A-DU AVTECH": "MP-3A-AVTECH",
+      "Etud-MP-3A-DU TECHVIMA": "MP-3A-TECHVIMAT",
+      "Etud-CiTiSE1-IUTD": "CiTiSE1-IUTD",
+      "Etud-CiTiSE2-IUTD": "CiTiSE2-IUTD"
+    },
+    "noeuds": {
+      "CiTiSE1-IUTD": {
+        "Etud-CiTiSE1-IUTD1": "IUTD1",
+        "Etud-CiTiSE1-IUTD2": "IUTD2"
+      },
+      "CiTiSE2-IUTD": {
+        "Etud-CiTiSE2-IUTD1": "IUTD1",
+        "Etud-CiTiSE2-IUTD2": "IUTD2"
+      },
+      "MP-2A-ALT": {
+        "BUT MP 2 MAE ALT1": "ALT1",
+        "BUT MP 2 MAE ALT2": "ALT2"
+      },
+      "MP-3A-TECHVIMAT": {
+        "TVM Gr 1": "Gr 1",
+        "TVM Gr 2": "Gr 2",
+        "TVM Gr 3": "Gr 3",
+        "TVM Groupe A": "Groupe A",
+        "TVM Groupe B": "Groupe B"
+      },
+      "MP-2A": {
+        "TP TA1": "TA1",
+        "TP EA1": "EA1"
+      },
+      "MP-3A-MAE": {
+        "3A MAE ALT": "ALT",
+        "MP3 MAE ALT1": "ALT1",
+        "MP3 MAE ALT2": "ALT2",
+        "3A MAE INI": "INI",
+        "MP3 MAE INI": "INI"
+      }
+    }
+  },
+  "events": {
+    "feedName": "Evenements MP",
+    "icase": true,
+    "re": "pr[ée]sentation|élection|election|(^|\\s)infos\\b|^cem\\b|jury|réunion|reunion"
+  },
+  "tv": {
+    "pairs": [
+      [
+        "MP-1A",
+        "CiTiSE1-IUTD"
+      ],
+      [
+        "MP-2A",
+        "CiTiSE2-IUTD"
+      ]
+    ],
+    "hypLeaves": {
+      "MP-2A": [
+        "TA2",
+        "EA2",
+        "MB4"
+      ]
+    }
+  },
+  "feedsMeta": [
+    {
+      "name": "BUT1",
+      "promo": "MP-1A"
+    },
+    {
+      "name": "BUT2",
+      "promo": "MP-2A"
+    },
+    {
+      "name": "BUT2 ALT",
+      "promo": "MP-2A-ALT"
+    },
+    {
+      "name": "BUT3 MAE",
+      "promo": "MP-3A-MAE"
+    },
+    {
+      "name": "BUT3 AVTECH",
+      "promo": "MP-3A-AVTECH"
+    },
+    {
+      "name": "BUT3 TVM",
+      "promo": "MP-3A-TECHVIMAT"
+    },
+    {
+      "name": "CiTiSE 1",
+      "promo": "CiTiSE1-IUTD"
+    },
+    {
+      "name": "CiTiSE 2",
+      "promo": "CiTiSE2-IUTD"
+    },
+    {
+      "name": "Événements MP",
+      "promo": null
+    }
+  ],
+  "seuil": 8,
+  "tw": {
+    "maxFeuillesParPromo": 9,
+    "marge": 2,
+    "note": "safelist de classes exacte à produire au chantier P2-c (workflow tw-gen)"
+  },
+  "_rapport": {
+    "collapsed": [
+      "MP-2A :: MCPC",
+      "MP-2A :: TD MAE",
+      "MP-2A :: TI"
+    ],
+    "exclusions": {},
+    "overridesApplied": [
+      "promoOverrides[MP-2A]",
+      "promoOverrides[MP-3A-MAE]"
+    ],
+    "aliases": 18,
+    "ordres": []
+  }
+}
