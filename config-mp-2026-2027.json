@@ -88,24 +88,26 @@
         ],
         "MCPC": [
           "MA",
-          "MB",
-          "MAE"
+          "MB"
         ],
         "MAE": [
           "EA"
         ],
         "TA": [
-          "TA1"
+          "TA1",
+          "TA2"
         ],
         "MA": [
           "MA1",
           "MA2"
         ],
         "MB": [
-          "MB3"
+          "MB3",
+          "MB4"
         ],
         "EA": [
-          "EA1"
+          "EA1",
+          "EA2"
         ]
       },
       "chips": [
@@ -130,10 +132,13 @@
           "label": "TP",
           "items": [
             "TA1",
+            "TA2",
             "EA1",
+            "EA2",
             "MA1",
             "MA2",
-            "MB3"
+            "MB3",
+            "MB4"
           ],
           "row": true
         }
@@ -368,13 +373,13 @@
       "MB": "but2",
       "EA": "but2",
       "TA1": "but2",
+      "TA2": "but2",
       "MA1": "but2",
       "MA2": "but2",
       "MB3": "but2",
-      "EA1": "but2",
-      "TA2": "but2",
-      "EA2": "but2",
       "MB4": "but2",
+      "EA1": "but2",
+      "EA2": "but2",
       "INI": "but3",
       "ALT": "but3",
       "ALT1": "but3",
@@ -520,10 +525,10 @@
       "name": "MB4",
       "short": "MB4"
     },
-    "TD MAE": {
+    "MAE": {
       "ade": "TD MAE",
-      "name": "TD MAE",
-      "short": "TD MAE"
+      "name": "MAE",
+      "short": "MAE"
     },
     "EA": {
       "ade": "EA",
@@ -581,7 +586,7 @@
       "short": "MP-3A-AVTECH"
     },
     "MP-3A-TECHVIMAT": {
-      "ade": "Etud-MP-3A-DU TECHVIMA",
+      "ade": "Etud-MP-3A-DU TECHVIMAT",
       "name": "MP-3A-TECHVIMAT",
       "short": "MP-3A-TECHVIMAT"
     },
@@ -634,9 +639,9 @@
       "Etud-MP-2A-ALT": "MP-2A-ALT",
       "Etud-MP-3A-MAE": "MP-3A-MAE",
       "Etud-MP-3A-DU AVTECH": "MP-3A-AVTECH",
-      "Etud-MP-3A-DU TECHVIMA": "MP-3A-TECHVIMAT",
       "Etud-CiTiSE1-IUTD": "CiTiSE1-IUTD",
-      "Etud-CiTiSE2-IUTD": "CiTiSE2-IUTD"
+      "Etud-CiTiSE2-IUTD": "CiTiSE2-IUTD",
+      "Etud-MP-3A-DU TECHVIMAT": "MP-3A-TECHVIMAT"
     },
     "noeuds": {
       "CiTiSE1-IUTD": {
@@ -660,7 +665,8 @@
       },
       "MP-2A": {
         "TP TA1": "TA1",
-        "TP EA1": "EA1"
+        "TP EA1": "EA1",
+        "TD MAE": "MAE"
       },
       "MP-3A-MAE": {
         "3A MAE ALT": "ALT",
@@ -688,11 +694,7 @@
       ]
     ],
     "hypLeaves": {
-      "MP-2A": [
-        "TA2",
-        "EA2",
-        "MB4"
-      ]
+      "MP-2A": []
     }
   },
   "feedsMeta": [
@@ -740,17 +742,13 @@
     "note": "safelist de classes exacte à produire au chantier P2-c (workflow tw-gen)"
   },
   "_rapport": {
-    "collapsed": [
-      "MP-2A :: MCPC",
-      "MP-2A :: TD MAE",
-      "MP-2A :: TI"
-    ],
+    "collapsed": [],
     "exclusions": {},
     "overridesApplied": [
       "promoOverrides[MP-2A]",
       "promoOverrides[MP-3A-MAE]"
     ],
-    "aliases": 18,
+    "aliases": 19,
     "ordres": []
   }
 }

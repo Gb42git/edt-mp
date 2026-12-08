@@ -1,0 +1,25 @@
+{
+  "_aide": "GABARIT du fichier de flux ICS ADE pour le département Techniques de Commercialisation (TC) (IUT Saint-Étienne). SUITE 169a : les flux vivent dans flux/feeds-<dept>-<année>.json, SOURCE UNIQUE (plus de liste embarquée dans l'application). Les URLs sont LAISSÉES VIDES : chaque SI/service remplace \"\" par le lien ICS anonyme extrait d'ADE pour chaque promo (menu ADE > extractions > calendrier anonyme). Les branches ADE ci-dessous proviennent de la capture de l'arbre « Étudiants » du 07/12/2026 ( reconstruction IUTSE, captures 0040xx) : à re-vérifier à chaque rentrée. PRÉ-PUBLIÉ VIDE (suite 176) : branches ADE à RE-VÉRIFIER à la rentrée 2027 (l'arbre bouge chaque année) ; URLs à remplir quand le département fournit ses extractions anonymes ADE.",
+  "_consigne": "À CHAQUE RENTRÉE : 1) récupérer les liens ICS anonymes par promo dans ADE ; 2) remplacer chaque \"url\": \"\" par le lien complet https ; 3) bouton « Commit changes » sur github.com. Les clés « name » et « promo » sont déjà en place. Une promo ajoutée/retirée dans ADE = ajuster la liste.",
+  "_consigne2": "Le flux « Événements du département » (créneaux sans étudiants : soutenances, alternance) se déclare avec \"promo\": null. Toujours copier une URL ADE telle quelle : les tokens ne se reconstruisent pas.",
+  "_format": "flux = [{ \"name\": libellé affiché, \"promo\": clé promotion ou null pour les événements département, \"url\": lien ICS complet https }]. Clés promo de ce gabarit : TC-1A, TC-2A, TC-3A.",
+  "_secours": "Si ce fichier contient moins de 8 flux valides (ou des URLs vides), l'onglet Flux affiche « fichier flux injoignable ou invalide » ; hors ligne, le service worker sert la dernière version chargée avec succès.",
+  "_branches_ade": "Description des branches ADE par promo (reconstruction du 07/12/2026) : TC-1A = TC 1ère année (branches ADE : A1, B1, C1, D1, E1, F1 (avec sous-feuilles langues ALL/ESP/ITA)) ; TC-2A = TC 2ème année (branches ADE : A2-MMPV, B2-MDEE, C2-BIAV, D2-BDMRC, E2-BDMRC) ; TC-3A = TC 3ème année (branches ADE : BUT3-BDMRC ALTERNAN, BUT3-BDMRC INITIAL, BUT3-BI, BUT3-HYBRIDE MMPV/B, BUT3-BDMRC2, BUT3-MMPV, BUT3-MDEE, DU, DU Pass'Pro DUT)",
+  "flux": [
+    {
+      "name": "TC 1ère année",
+      "promo": "TC-1A",
+      "url": ""
+    },
+    {
+      "name": "TC 2ème année",
+      "promo": "TC-2A",
+      "url": ""
+    },
+    {
+      "name": "TC 3ème année",
+      "promo": "TC-3A",
+      "url": ""
+    }
+  ]
+}

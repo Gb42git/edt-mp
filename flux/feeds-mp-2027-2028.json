@@ -1,0 +1,55 @@
+{
+  "_aide": "Fichier des flux ICS officiels ADE du département Mesures Physiques (IUT Saint-Étienne) — année universitaire 2027-2028. PRÉ-PUBLIÉ VIDE (suite 176, GO Guilhem) : les URLs 2026-2027 sont liées à l'année universitaire EN COURS (vérifié 08/12/2026 : aucun cours de septembre 2027 dans les flux) — à la bascule ADE de l'été 2027, re-tester les anciennes URLs (si l'extraction suit l'année courante, la même URL peut renvoyer 2027-2028 toute seule) SINON récupérer les 9 nouveaux liens. Tant que ce fichier compte moins de 8 flux valides, l'appli se replie AUTOMATIQUEMENT sur flux/feeds-mp-2026-2027.json ; feeds-watch passe ROUGE chaque lundi (rappel hebdo jusqu'au remplissage, comportement ACTÉ).",
+  "_consigne": "À LA RENTRÉE 2027 (après bascule ADE de l'été) : 1) tester les URLs de feeds-mp-2026-2027.json (↻ dans l'appli ou feeds-watch ▸ Run workflow) ; si elles renvoient 2027-2028, les COPIER CI-DESSUS ; sinon récupérer les 9 nouveaux liens ICS dans ADE (extractions anonymes par promotion) ; 2) remplacer ci-dessous CHAQUE valeur « url » (ne pas toucher à « name » ni « promo ») ; 3) bouton « Commit changes » sur github.com. Le run feeds-watch du lundi suivant repassera VERT et l'appli quittera le repli 2026-2027 d'elle-même.",
+  "_consigne2": "Le flux « Événements MP » a un token avec un suffixe DIFFÉRENT des 8 promos : toujours copier son URL telle quelle, jamais la reconstruire à partir d'une autre.",
+  "_format": "flux = [{ \"name\": libellé affiché, \"promo\": clé promotion (voir liste) ou null pour les événements département, \"url\": lien ICS complet https }]. Clés promo valides : MP-1A, MP-2A, MP-2A-ALT, MP-3A-MAE, MP-3A-AVTECH, MP-3A-TECHVIMAT, CiTiSE1-IUTD, CiTiSE2-IUTD.",
+  "_secours": "SUITE 176 : fichier PRÉ-PUBLIÉ avec URLs VIDES. L'appli lit d'abord feeds-mp-<année courante>.json ; tant que ce fichier a moins de 8 flux valides (URLs vides), elle se replie sur feeds-mp-2026-2027.json et bandeautise « année N pas encore publiée ». Hors ligne, le service worker sert la dernière version chargée avec succès.",
+  "flux": [
+    {
+      "name": "BUT1",
+      "promo": "MP-1A",
+      "url": ""
+    },
+    {
+      "name": "BUT2",
+      "promo": "MP-2A",
+      "url": ""
+    },
+    {
+      "name": "BUT2 ALT",
+      "promo": "MP-2A-ALT",
+      "url": ""
+    },
+    {
+      "name": "BUT3 MAE",
+      "promo": "MP-3A-MAE",
+      "url": ""
+    },
+    {
+      "name": "BUT3 AVTECH",
+      "promo": "MP-3A-AVTECH",
+      "url": ""
+    },
+    {
+      "name": "BUT3 TVM",
+      "promo": "MP-3A-TECHVIMAT",
+      "url": ""
+    },
+    {
+      "name": "CiTiSE 1",
+      "promo": "CiTiSE1-IUTD",
+      "url": ""
+    },
+    {
+      "name": "CiTiSE 2",
+      "promo": "CiTiSE2-IUTD",
+      "url": ""
+    },
+    {
+      "name": "Événements MP",
+      "promo": null,
+      "_aide": "Créneaux sans étudiants (soutenances, périodes d'alternance). Suffixe de token DIFFÉRENT : copier l'URL telle quelle.",
+      "url": ""
+    }
+  ]
+}

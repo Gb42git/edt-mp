@@ -1,0 +1,40 @@
+{
+  "_aide": "GABARIT du fichier de flux ICS ADE pour le département Génie Mécanique et Productique (GMP) (IUT Saint-Étienne). SUITE 169a : les flux vivent dans flux/feeds-<dept>-<année>.json, SOURCE UNIQUE (plus de liste embarquée dans l'application). Les URLs sont LAISSÉES VIDES : chaque SI/service remplace \"\" par le lien ICS anonyme extrait d'ADE pour chaque promo (menu ADE > extractions > calendrier anonyme). Les branches ADE ci-dessous proviennent de la capture de l'arbre « Étudiants » du 07/12/2026 ( reconstruction IUTSE, captures 0040xx) : à re-vérifier à chaque rentrée. PRÉ-PUBLIÉ VIDE (suite 176) : branches ADE à RE-VÉRIFIER à la rentrée 2027 (l'arbre bouge chaque année) ; URLs à remplir quand le département fournit ses extractions anonymes ADE.",
+  "_consigne": "À CHAQUE RENTRÉE : 1) récupérer les liens ICS anonymes par promo dans ADE ; 2) remplacer chaque \"url\": \"\" par le lien complet https ; 3) bouton « Commit changes » sur github.com. Les clés « name » et « promo » sont déjà en place. Une promo ajoutée/retirée dans ADE = ajuster la liste.",
+  "_consigne2": "Le flux « Événements du département » (créneaux sans étudiants : soutenances, alternance) se déclare avec \"promo\": null. Toujours copier une URL ADE telle quelle : les tokens ne se reconstruisent pas.",
+  "_format": "flux = [{ \"name\": libellé affiché, \"promo\": clé promotion ou null pour les événements département, \"url\": lien ICS complet https }]. Clés promo de ce gabarit : GMP-Stre1, GMP-Stre2, GMP-Stre3, GMP-Stre4, GMP-Stre5, GMP-Stre6.",
+  "_secours": "Si ce fichier contient moins de 8 flux valides (ou des URLs vides), l'onglet Flux affiche « fichier flux injoignable ou invalide » ; hors ligne, le service worker sert la dernière version chargée avec succès.",
+  "_branches_ade": "Description des branches ADE par promo (reconstruction du 07/12/2026) : GMP-Stre1 = GMP Stre1 (S1) (TD GrA/B/C/D (TP ×2 chacun)) ; GMP-Stre2 = GMP Stre2 (S2) (idem Stre1) ; GMP-Stre3 = GMP Stre3 (S3) (TD GrK (CPD), GrL (SNRV), GrM (MPI) (TP ×2 chacun)) ; GMP-Stre4 = GMP Stre4 (S4) (idem Stre3) ; GMP-Stre5 = GMP Stre5 (S5) (TD GrR (CPD), GrS (SNRV), GrT (MPI)) ; GMP-Stre6 = GMP Stre6 (S6) (idem Stre5)",
+  "flux": [
+    {
+      "name": "GMP Stre1 (S1)",
+      "promo": "GMP-Stre1",
+      "url": ""
+    },
+    {
+      "name": "GMP Stre2 (S2)",
+      "promo": "GMP-Stre2",
+      "url": ""
+    },
+    {
+      "name": "GMP Stre3 (S3)",
+      "promo": "GMP-Stre3",
+      "url": ""
+    },
+    {
+      "name": "GMP Stre4 (S4)",
+      "promo": "GMP-Stre4",
+      "url": ""
+    },
+    {
+      "name": "GMP Stre5 (S5)",
+      "promo": "GMP-Stre5",
+      "url": ""
+    },
+    {
+      "name": "GMP Stre6 (S6)",
+      "promo": "GMP-Stre6",
+      "url": ""
+    }
+  ]
+}
