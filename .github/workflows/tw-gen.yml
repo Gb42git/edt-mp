@@ -1,0 +1,36 @@
+name: tw-gen
+
+# SUITE 174 (palier 2, P2-c — SPEC v1 §6, point 4 du §10 ACTÉ : COMMIT AUTOMATIQUE).
+# tw.css est produit ICI (le runner a le réseau, l'environnement de l'agent non) :
+#   1. tailwindcss@3.4.17 (épinglé, même moteur que la boucle 166z et le Play CDN
+#      historique) génère tw.css depuis les bundles + index publiés ET la safelist
+#      dérivée des config-*.json de la racine (seule classe dynamique :
+#      grid-cols-[32px_repeat(N,1fr)], N ≤ maxFeuillesParPromo + marge) ;
+#   2. la GARDE tw-check (168g) vérifie le fichier GÉNÉRÉ : toute classe utilisée
+#      absente → ÉCHEC, RIEN n'est commité ;
+#   3. commit automatique UNIQUEMENT si tw.css change (sinon sortie propre).
+# Le workflow tw-check (vérification seule) reste en garde sur chaque push.
+# Aucune donnée exposée : le script ne lit que tw.css, les bundles, les index et
+# les config-*.json (déjà publics, sans aucune URL/token ICS — SPEC §9).
+
+on:
+  push:
+    branches: [main]
+    paths: ['config-*.json', 'v2/**', 'v3/**', 'v4/**', 'tv/**', '.github/tw-gen.mjs', '.github/workflows/tw-gen.yml']
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  tw-gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: "Moteur épinglé (même version que la boucle 166z)"
+        run: npm i --no-save tailwindcss@3.4.17
+      - name: "Générer → garde tw-check → commit si changement"
+        run: node .github/tw-gen.mjs

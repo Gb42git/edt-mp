@@ -49,6 +49,11 @@ aucun blob chiffré ni champ nominatif ni e-mail dans les fichiers publiés,
 taille des fichiers < 1 Mo, cohérence des bundles référencés, et un smoke test
 de chargement/déverrouillage des 4 variantes.
 
+Le workflow `tw-gen` régénère `tw.css` (Tailwind v3 épinglé) à partir des
+bundles publiés et de la safelist dérivée de `config-*.json`, après passage
+de la garde `tw-check` ; il commette automatiquement le fichier régénéré
+uniquement s'il change.
+
 ## Licence et usage
 
 Code fourni tel quel à des fins de démonstration ; les données de
