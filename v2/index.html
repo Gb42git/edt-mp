@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <link rel="stylesheet" href="/edt-mp/tw.css">
+  <link rel="stylesheet" href="../tw.css">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
@@ -75,7 +75,7 @@ async function boot(){
   // React/ReactDOM/app.js sont requis — chargés DANS l'ordre avant d'afficher.
   await loadScript('vendor/react.min.js');
   await loadScript('vendor/reactdom.min.js');
-  await loadScript("app-20261208-1635.js");
+  await loadScript("app-20261208-1641.js");
   document.body.classList.remove('locked'); // SUITE 138b/141f : libérer la flexion APRÈS le chargement réussi
   document.getElementById('lock').style.display='none';
   document.getElementById('root').style.display='';
