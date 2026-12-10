@@ -1711,13 +1711,20 @@ if(!PERSO_ENABLED||!s||s.kind!=="teacher"||!s.teacher)return null;// SUITE 116 (
 const slotT=slots.find(x=>x.kind==="teacher"&&x.teacher===s.teacher);const anchor116=slotT?startOfWeek(addDays(weekStart,(slotT.wk||0)*7)):startOfWeek(jourAnchorD());const h=favHours(s.teacher,teachers,anchor116);return/*#__PURE__*/React.createElement("span",{title:"Heures de cours (CM/TD/TP uniquement, évaluations et conseils exclus) : semaine affichée (celle de son agenda ouvert, sinon du sélecteur de date) · heures faites jusqu'au vendredi de la semaine affichée / total de l'année dans la base (septembre→juillet)",className:"text-[10px] text-slate-500 whitespace-nowrap"},fmtHrs(h.hSem),WIDE?" / semaine · ":" / sem · ",fmtHrs(h.hAn),WIDE?" sur ":"/",fmtHrs(h.hTot)," (année)");};const fdt=t=>{const d=new Date(t);return d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"numeric"})+" "+fmtHM(d);};// ---- Suite 64 : bandeau « MAJ disponible » (détection silencieuse en arrière-plan) ----
 const[majAvail,setMajAvail]=useState(false);useEffect(()=>{// Silencieux et jamais bloquant : on relit l'ETag de notre propre page ; s'il a changé
 // depuis la dernière visite, une publication est sortie → bandeau cliquable.
-if(typeof location==="undefined"||!location||!location.href)return;try{fetch(location.href.split("#")[0].split("?")[0],{cache:"no-store"}).then(r=>{const et=r.headers&&(r.headers.get("etag")||r.headers.get("last-modified"))||null;if(!et)return;// SUITE 161 : clé ETAG PAR PAGE — localStorage est PARTAGÉ entre /v2/, /v3/,
+if(typeof location==="undefined"||!location||!location.href)return;try{// SUITE 161 : clé ETAG PAR PAGE — localStorage est PARTAGÉ entre /v2/, /v3/,
 // /v4/ et /tv/ (même origine gb42git.github.io) : la clé unique edt2-etag
 // faisait apparaître un FAUX bandeau « MAJ disponible » dès qu'on ouvrait
 // une autre variante que la précédente (l'ETag de l'autre page était lu
 // comme un changement). La clé hérite du chemin, chaque variante ne se
 // compare plus qu'à elle-même.
-const etagKey161="edt2-etag|"+(location.pathname||"/");const prev=load(etagKey161);if(prev!==null&&prev!==et)setMajAvail(true);store(etagKey161,et);}).catch(()=>{});}catch(e){}},[]);// ---- Suite 64 : proposeur de réorganisation (v3+, REPLAN_ENABLED) ----
+const etagKey161="edt2-etag|"+(location.pathname||"/");// SUITE 178u : le check ne tournait qu'au montage — une page restée ouverte ne
+// voyait JAMAIS une publication sortie en cours de session. Il tourne maintenant
+// AUSSI toutes les 30 min. En mode KIOSK (écran suspendu sans souris : le bandeau
+// « MAJ disponible » n'y est même pas rendu), le RECHARGEMENT est AUTOMATIQUE :
+// l'appli tv est totalement autonome (données fraîches par le timer 15 min du
+// kiosk, version fraîche par ce check — le SW est network-first + skipWaiting,
+// le rechargement sert donc bien la nouvelle publication si le réseau est là).
+const check178u=()=>fetch(location.href.split("#")[0].split("?")[0],{cache:"no-store"}).then(r=>{const et=r.headers&&(r.headers.get("etag")||r.headers.get("last-modified"))||null;if(!et)return;const prev=load(etagKey161);if(prev!==null&&prev!==et){store(etagKey161,et);/* mémorisé AVANT le reload : si le rechargement échoue, pas de boucle de détection */if(KIOSK){try{location.reload();}catch(e178u){}return;}setMajAvail(true);return;}store(etagKey161,et);}).catch(()=>{});check178u();const t178u=setInterval(check178u,30*60000);return()=>{try{clearInterval(t178u);}catch(e178u){}};}catch(e){}},[]);// ---- Suite 64 : proposeur de réorganisation (v3+, REPLAN_ENABLED) ----
 const[replan,setReplan]=useState(null);// Suite 72 : bouton « Devoirs » — menu des promotions puis liste des devoirs de l'année.
 const[devoirsMenu,setDevoirsMenu]=useState(false);const[devoirsPromo,setDevoirsPromo]=useState(null);// SUITE 167u (B1, décision 167q actée 167r) : les devoirs HORS année scolaire sont
 // TOTALEMENT masqués (badge « Devoirs ▸ » ET modale annuelle) — les collègues saisissent
