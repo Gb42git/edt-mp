@@ -523,13 +523,22 @@ const persoClassif=s=>s&&s[0]==="⟦"&&s.indexOf("⟧",1)>0?s.slice(1,s.indexOf(
 // ---------- SUITE 94 : flux « ens » personnel = référence enseignant + rattachement MP ----------
 // mpMaskOf : masque « appartient au département MP » = couples (id ADE, horodatage) des
 // créneaux des flux promos MP (base embarquée ou reconstruction « ↻ »). Les identifiants
-// ADE sont identiques entre extractions promos et extractions enseignant (vérifié 158/158).
+// ADE SONT INSTABLES entre extractions successives (constat 178q, retour recette : créneaux
+// en rose) : ADE renumérote un événement dès qu'il est touché — l'export perso de
+// l'enseignant et les flux promos sont des clichés à des instants différents, le couple
+// id@start ne matche plus pour les créneaux modifiés entre-temps (ex. Machines Thermiques
+// 11/12 : ADE10714-2-0 côté perso vs ADE10729-2-0 côté promo, mêmes horaires).
+// SUITE 178q : clé de REPLI (même principe que la fusion 178n-quater) — un créneau est MP
+// si id@start est connu, SINON si (titre + horaires) existe dans les flux promos : le
+// masque embarque donc DEUX ensembles, ids et k2 ; le repli ne s'applique que sur les
+// flux promos MP, un cours hors département portant par hasard le même titre et les
+// mêmes horaires qu'un cours MP resterait une coïncidence improbable.
 // mpMaskOf/evInMpMask sont UTILITAIRES (aucun filtrage silencieux) : le filtrage éventuel
 // est explicite, derrière le toggle MP/Tout (v4 seule, PERSO_ENABLED), défaut = Tout.
-const mpMaskOf=evsByPromo=>{const m=new Set();for(const p of evsByPromo?Object.keys(evsByPromo):[])for(const e of evsByPromo[p]||[])m.add((e.id||"")+"@"+(e&&e.start instanceof Date?e.start:decDT(e.start)).getTime());return m;};const evInMpMask=(e,mask)=>{if(!e||!e.id)return true;// sans id ADE → jamais marqué hors MP
+const mpMaskOf=evsByPromo=>{const m=new Set();const k2=new Set();for(const p of evsByPromo?Object.keys(evsByPromo):[])for(const e of evsByPromo[p]||[]){const st=(e&&e.start instanceof Date?e.start:decDT(e.start)).getTime();m.add((e.id||"")+"@"+st);k2.add(String(e.summary||"").toLowerCase().trim()+"|"+st+"|"+(e&&e.end instanceof Date?e.end:decDT(e.end)).getTime());}return{ids:m,k2};};const evInMpMask=(e,mask)=>{if(!e||!e.id)return true;// sans id ADE → jamais marqué hors MP
 if(/^RSS/.test(e.id))return true;// créneaux RSS historiques (IUT/MP) : jamais hors MP
 const g=e.groups===undefined||e.groups===null?"":typeof e.groups==="string"?e.groups:e.groups.join(",");if(/Evenements MP/i.test(g))return true;// événements du département SANS promo (conseils, jurys, commissions, réunions)
-return!mask||!e?true:mask.has(e.id+"@"+(e.start instanceof Date?e.start:decDT(e.start)).getTime());};// ensKeyOf : RECONNAISSANCE de l'enseignant déjà listé pour un flux « ens » personnel —
+if(!mask||!e)return true;const st=(e.start instanceof Date?e.start:decDT(e.start)).getTime();const ids=mask instanceof Set?mask:mask.ids;/* SUITE 178q : ancien masque Set = ids seuls (repli), nouveau = { ids, k2 } */if(ids.has(e.id+"@"+st))return true;const k2=mask instanceof Set?null:mask.k2;if(k2&&k2.has(String(e.summary||"").toLowerCase().trim()+"|"+st+"|"+(e.end instanceof Date?e.end:decDT(e.end)).getTime()))return true;/* SUITE 178q : repli titre + horaires (ids ADE renumérotés) */return false;};// ensKeyOf : RECONNAISSANCE de l'enseignant déjà listé pour un flux « ens » personnel —
 // l'enseignant dominant (≥ 70 % des créneaux portent son nom, même règle que importIcs),
 // sinon repli sur le nom du flux en majuscules (comportement historique suite 83).
 const ensKeyOf=(evs,name)=>{const cnt={};for(const e of evs||[])(e.teacher||"").split(" / ").forEach(t=>{const x=t.trim();if(x)cnt[x]=(cnt[x]||0)+1;});const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return main&&cnt[main]>=(evs||[]).length*0.7?main:String(name||"").trim().toUpperCase();};// ---- SUITE 108 : multi-collègues — clés localStorage PRÉFIXÉES par enseignant + parseur
