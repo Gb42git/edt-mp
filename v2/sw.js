@@ -4,7 +4,7 @@
 //   réseau continue en arrière-plan pour mettre le cache à jour (MAJ préparée) ;
 // - hors ligne : rejet réseau immédiat → cache.
 // Les données sont publiées la nuit : la version en cache reste de toute façon exploitable.
-const CACHE = 'edt-mp-v2-20261210-1958';
+const CACHE = 'edt-mp-v2-20261211-0755';
 const NET_TIMEOUT = 3000;
 // SUITE 128 : page hors ligne lisible (mode avion avec cache vide — REMPLACE le texte brut
 // « Hors ligne » sur fond noir). Uniquement pour les navigations ; la gate et les assets
@@ -19,7 +19,7 @@ self.addEventListener('install', (e) => e.waitUntil((async () => {
   // contrairement à cache.addAll) et n'écrase jamais une entrée déjà fraîche.
   try {
     const c = await caches.open(CACHE);
-    const PRELOAD = ['./', './manifest.json', './app-20261210-1958.js', './vendor/react.min.js', './vendor/reactdom.min.js', '../tw.css', '../flux/feeds-mp-2026-2027.json', '../config-mp-2026-2027.json', './icon-192.png', './icon-512.png', './icon-m-192.png', './icon-m-512.png'];
+    const PRELOAD = ['./', './manifest.json', './app-20261211-0755.js', './vendor/react.min.js', './vendor/reactdom.min.js', '../tw.css', '../flux/feeds-mp-2026-2027.json', '../config-mp-2026-2027.json', './icon-192.png', './icon-512.png', './icon-m-192.png', './icon-m-512.png'];
     await Promise.all(PRELOAD.map(async (u) => {
       if (await c.match(u)) return;
       try {
