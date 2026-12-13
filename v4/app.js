@@ -14,6 +14,9 @@ const REPLAN_ENABLED=/*REPLANFLAG*/true/*REPLANFLAG*/;// Suite 75d : le RSS ense
 // Relais CORS des flux ICS ADE (Cloudflare Worker, cf. worker-proxy.js) :
 // le navigateur ne peut pas lire planning.univ-st-etienne.fr directement (CORS) ;
 // ce Worker le relaie en temps réel (cache Edge 60 s max), liste blanche stricte ADE /jsp/*.
+// SUITE B : l URL vit dans worker/proxyUrl.json (source de vérité unique) ; le défaut
+// ci-dessous DOIT rester IDENTIQUE à proxyUrl du json (assert check8) — le build
+// estampille la valeur du json dans chaque variante (marqueur __PROXY_URL__, comme __EDT_DATA__).
 const PROXY_URL="https://edt-mp-proxy.gb42.workers.dev/?url=";// SUITE 169a (externalisation, palier 1) : plus AUCUN flux embarqué — le fichier publié
 // « flux/feeds-mp-<année>.json » est la SOURCE UNIQUE des flux. Relu à chaque chargement
 // (fetch cache:"reload" : pas de ?v= horodaté — l'URL est STABLE pour que le service worker
