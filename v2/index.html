@@ -75,7 +75,7 @@ async function boot(){
   // React/ReactDOM/app.js sont requis — chargés DANS l'ordre avant d'afficher.
   await loadScript('vendor/react.min.js');
   await loadScript('vendor/reactdom.min.js');
-  await loadScript("app-20261213-0737.js");
+  await loadScript("app-20261213-2214.js");
   document.body.classList.remove('locked'); // SUITE 138b/141f : libérer la flexion APRÈS le chargement réussi
   document.getElementById('lock').style.display='none';
   document.getElementById('root').style.display='';
@@ -96,6 +96,23 @@ async function unlock(auto){
   }
 }
 document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')unlock(false);});
+// SUITE 180b (13/12) : déverrouillage par FRAGMENT d'URL #pw=<clé> — besoin kiosk TV : l'écran
+// suspendu démarre seul, sans clavier (lien complet à donner à la DSI). Le fragment n'est
+// JAMAIS envoyé au serveur (contrairement à une query ?pw=) et est PURGÉ de l'URL
+// (history.replaceState) que la clé soit juste ou non — elle ne reste ni dans la barre
+// d'adresse ni dans l'historique. Le localStorage n'est JAMAIS écrit par ce chemin
+// (invariant suite 84 : écriture après validation MANUELLE uniquement) : le déverrouillage
+// passe par unlock(true), mode auto. Compatibilité : #a= (liens profonds de l'app) inchangé.
+(async()=>{
+try{
+  const h=location.hash||'';
+  if(h.indexOf('#pw=')===0){
+    const k=decodeURIComponent(h.slice(4));
+    history.replaceState(null,'',location.pathname+location.search);
+    if((await sha(k))===EXPECTED){document.getElementById('pw').value=k;unlock(true).catch(()=>{});}
+  }
+}catch(x){}
+})();
 // Mot de passe mémorisé : déverrouillage automatique silencieux au chargement — relu TEL
 // QUEL depuis l'ancienne gate (AUCUNE redemande), jamais réécrit par ce chemin. Le
 // script n'est PAS un module : le top-level await est interdit → IIFE async.
