@@ -1,6 +1,6 @@
 {
   "_meta": "Config départementale GÉNÉRÉE (palier 2, suite P2-a) depuis tree/ujm-2026-2027.json — ne pas éditer à la main : modifier gen/overrides-mp-2026-2027.json et re-générer.",
-  "_date": "2026-12-08",
+  "_date": "2026-12-15",
   "_annee": "2026-2027",
   "dept": {
     "name": "Mesures Physiques",
@@ -195,7 +195,9 @@
       "tree": {
         "MP-3A-MAE": [
           "INI",
-          "ALT",
+          "ALT"
+        ],
+        "ALT": [
           "ALT1",
           "ALT2"
         ]
